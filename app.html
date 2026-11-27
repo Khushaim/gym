@@ -262,6 +262,10 @@ html:not([data-skin]) .wp-cyber,
   background:linear-gradient(145deg, rgba(255,255,255,.14) 0%, rgba(251,191,36,.16) 50%, rgba(245,158,11,.12) 100%);
   box-shadow:0 0 26px rgba(251,191,36,.74), inset 0 1.5px 2px rgba(255,255,255,.90);
 }
+/* Ensure horizontal glass swipes are never hijacked by mobile browser gestures */
+.seg, .weight-wrap, .reps-wrap, .stepper-row, .timer-controls, .w-step-box{
+  touch-action:pan-y;
+}
 /* Step-by-Step A2HS Visual Browser Mockups */
 .a2hs-visual-box{
   width:100%;border-radius:14px;padding:12px;
@@ -1957,19 +1961,7 @@ body[data-idle="1"] .marble-veins{
 #screen-workout .workout-ex-card .w-row.w-row-ss-title.hidden{
   display:none !important;
 }
-/* Clean Focus Mode (toggled via 🎯 Focus pill — hides secondary chrome during heavy lifting) */
-#screen-workout.focus-mode .w-calc-strip .chip:not(#workoutFocusBtn),
-#screen-workout.focus-mode #workoutLiveTelemetryStrip,
-#screen-workout.focus-mode #workoutExHeaderCard .w-row:not(.w-row-title):not(.w-row-ss-title),
-#screen-workout.focus-mode #workoutExHeaderCard .workout-controls{
-  display:none !important;
-}
-#screen-workout.focus-mode #workoutFocusBtn{
-  background:var(--green-g);
-  border-color:var(--green-b);
-  color:var(--green-t);
-  box-shadow:0 0 12px rgba(16,185,129,.28);
-}
+
 .ss-live-badge{
   display:inline-flex;align-items:center;justify-content:center;
   height:36px;padding:0 8px;border-radius:10px;
@@ -2677,7 +2669,6 @@ body[data-idle="1"] .marble-veins{
               <button class="chip green" onclick="openQuickLoads()" title="Weights by Reps / Pyramid Calculator">📊 Loads</button>
               <button class="chip amber" onclick="openQuickPlates()" title="Plate Loader Popup">💿 Plates</button>
               <button class="chip" onclick="activatePip('workout')" title="Floating Mini Timer">👁️ PiP</button>
-              <button class="chip" id="workoutFocusBtn" onclick="toggleWorkoutFocusMode()" title="Focus Mode: Hide secondary controls during heavy sets">🎯 Focus</button>
             </div>
           </div>
           <div class="bar"><div class="bar-fill" id="workoutProgressBar"></div></div>
@@ -3708,6 +3699,7 @@ body[data-idle="1"] .marble-veins{
         <button class="btn sm purple" onclick="triggerImportBackup()">📥 Import JSON</button>
         <button class="btn sm green" onclick="exportWorkoutCSV()">📊 Export CSV</button>
         <button class="btn sm blue" onclick="exportPrintablePDFReport()">🖨️ PDF Report</button>
+        <button class="btn sm purple" style="grid-column:1/-1" onclick="closeModal('modal-settings');openDatabaseConsoleModal()">🗄️ Database, Time-Machine &amp; Private Cloud</button>
         <button class="btn sm amber" onclick="closeModal('modal-settings');resetStats()">🔄 Clear History</button>
         <button class="btn sm red" onclick="closeModal('modal-settings');deleteProgram()">🗑️ Delete Split</button>
       </div>
@@ -4240,6 +4232,60 @@ body[data-idle="1"] .marble-veins{
       <button type="button" class="btn sm green" onclick="exportPrintablePDFReport($('monthlyReportSelect') ? $('monthlyReportSelect').value : '')">🖨️ Print / PDF</button>
     </div>
     <button class="btn primary block" onclick="closeModal('modal-monthly-report')">Done ✓</button>
+  </div>
+</div>
+
+<!-- DATABASE, TIME-MACHINE SNAPSHOTS & PRIVATE MULTI-USER CLOUD CONSOLE -->
+<div class="modal" id="modal-db-console">
+  <div class="modal-card" style="max-height:88dvh">
+    <div class="modal-head">
+      <span class="modal-title" style="color:var(--blue-t)">🗄️ Database &amp; Cloud Console</span>
+      <button class="btn sq-sm" onclick="closeModal('modal-db-console')">✕</button>
+    </div>
+    <div class="modal-body" style="gap:9px">
+      <div class="grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Splits</span><span class="v blue" style="font-size:14px" id="dbStatSplits">0</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Sets</span><span class="v green" style="font-size:14px" id="dbStatSets">0</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Size</span><span class="v purple" style="font-size:13px" id="dbStatSize">0 KB</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Backups</span><span class="v amber" style="font-size:14px" id="dbStatSnaps">0</span></div>
+      </div>
+
+      <div class="card glass" style="padding:9px 10px;border-color:var(--green-b)">
+        <div class="row-between" style="margin-bottom:5px">
+          <span class="h4" style="color:var(--green-t)">⏱️ Time-Machine Auto-Snapshots</span>
+          <button type="button" class="btn xs green" onclick="createManualDBSnapshot()">+ Save Point</button>
+        </div>
+        <div class="micro subtle" style="margin-bottom:6px">Automatic IndexedDB restore points saved before sign-in, edits &amp; sessions.</div>
+        <div id="dbSnapshotsList" class="stack gap-1" style="max-height:135px;overflow-y:auto"></div>
+      </div>
+
+      <div class="card glass" style="padding:9px 10px;border-color:var(--blue-b)">
+        <div class="row-between" style="margin-bottom:5px">
+          <span class="h4" style="color:var(--blue-t)">☁️ Private Multi-User Cloud DB (Supabase)</span>
+          <span class="db-badge" id="dbCloudStatusBadge">Local + Relay</span>
+        </div>
+        <div class="micro subtle" style="margin-bottom:6px">Connect your free Supabase PostgreSQL project to store &amp; inspect all users and restore any account on glitch.</div>
+        <div class="stack gap-1">
+          <input type="url" id="sbUrlInput" placeholder="https://YOUR_PROJECT.supabase.co" style="font-size:11px;padding:6px 8px">
+          <input type="password" id="sbKeyInput" placeholder="Supabase Anon Public Key" style="font-size:11px;padding:6px 8px">
+          <div class="grid-2" style="gap:5px;margin-top:2px">
+            <button type="button" class="btn xs blue" onclick="saveSupabaseConfigUI()">💾 Save &amp; Sync</button>
+            <button type="button" class="btn xs purple" onclick="copySupabaseSQLSchema()">📋 Copy SQL Setup</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass" style="padding:9px 10px;border-color:var(--purple-b)">
+        <div class="h4" style="color:var(--purple-t);margin-bottom:4px">🛟 Admin User Recovery Lookup</div>
+        <div class="micro subtle" style="margin-bottom:6px">Look up any user's latest cloud backup by email (requires Supabase connected) to inspect or restore.</div>
+        <div class="row" style="gap:5px">
+          <input type="email" id="dbLookupEmailInput" placeholder="user@email.com" style="flex:1;font-size:11px;padding:6px 8px">
+          <button type="button" class="btn xs purple" onclick="adminLookupUserBackup()">🔍 Lookup</button>
+        </div>
+        <div id="dbLookupResult" class="micro subtle" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <button class="btn primary block" onclick="closeModal('modal-db-console')">Done ✓</button>
   </div>
 </div>
 
@@ -5685,10 +5731,15 @@ function normalizePrograms(){
 }
 let _saveTimer = null;
 let _idleSaveHandle = null;
+let _programsNeedNormalize = false;
+function markProgramsDirty(){ _programsNeedNormalize = true; }
 function flushSave(){
   if(_saveTimer){ clearTimeout(_saveTimer); _saveTimer = null; }
   if(_idleSaveHandle && window.cancelIdleCallback){ cancelIdleCallback(_idleSaveHandle); _idleSaveHandle = null; }
-  normalizePrograms();
+  if(_programsNeedNormalize){
+    normalizePrograms();
+    _programsNeedNormalize = false;
+  }
   safeSetItem('gymTrackerData', JSON.stringify(appData));
   if(typeof scheduleCloudSyncPush === 'function') scheduleCloudSyncPush();
 }
@@ -9786,24 +9837,48 @@ function changeDay(dir){
 }
 function updateHomeStats(){
   const range = getWeekRange();
-  let volume = 0;
-  appData.programs.forEach(function(p){ p.program.forEach(function(d){ d.exercises.forEach(function(ex){
-    (ex.history || []).forEach(function(h){
-      const dt = new Date(h.date);
-      if(dt >= range.sunday && dt <= range.saturday){
-        (h.weights || []).forEach(function(w, i){ const r = (h.reps||[])[i] || 0; if(r > 0) volume += w * r; });
-      }
+  const sunTs = range.sunday.getTime(), satTs = range.saturday.getTime();
+  const prCutoff = Date.now() - 30 * 86400000;
+  let volume = 0, recentPRs = 0;
+  const sessions = {};
+  (appData.programs || []).forEach(function(p){
+    (p.program || []).forEach(function(d){
+      (d.exercises || []).forEach(function(ex){
+        const mMult = ex.isEach ? 2 : 1;
+        const sMult = ex.supersetIsEach ? 2 : 1;
+        function scanList(list, mult){
+          if(!Array.isArray(list) || !list.length) return;
+          let bestPrev = 0;
+          const sorted = list.slice().sort(function(a, b){ return (a.date || 0) - (b.date || 0); });
+          sorted.forEach(function(h){
+            const ts = h && h.date ? Number(h.date) : 0;
+            if(!ts) return;
+            const inWeek = (ts >= sunTs && ts <= satTs);
+            if(inWeek) sessions[ts] = true;
+            let sessBest = 0;
+            (h.reps || []).forEach(function(r, i){
+              const rv = parseFloat(r) || 0;
+              const wv = parseFloat((h.weights || [])[i]) || 0;
+              if(rv > 0){
+                if(inWeek) volume += (wv * mult * rv);
+                const rm = calc1RMVal(wv, rv);
+                if(rm > sessBest) sessBest = rm;
+              }
+            });
+            if(!h.techniqueChanged){
+              if(bestPrev > 0 && sessBest > bestPrev + 0.05 && ts >= prCutoff) recentPRs++;
+              if(sessBest > bestPrev) bestPrev = sessBest;
+            }
+          });
+        }
+        scanList(ex.history, mMult);
+        if(ex.supersetName) scanList(ex.supersetHistory, sMult);
+      });
     });
-    (ex.supersetHistory || []).forEach(function(sh){
-      const dt = new Date(sh.date);
-      if(dt >= range.sunday && dt <= range.saturday){
-        (sh.weights || []).forEach(function(w, i){ const r = (sh.reps||[])[i] || 0; if(r > 0) volume += w * r; });
-      }
-    });
-  }); }); });
-  animateNumber($('statSessions'), getTrainedSessionsThisWeek());
+  });
+  animateNumber($('statSessions'), Object.keys(sessions).length);
   animateNumber($('statVolume'), volume, true);
-  animateNumber($('statPR'), countRecentPRs());
+  animateNumber($('statPR'), recentPRs);
 }
 function animateNumber(el, value, compact){
   if(!el) return;
@@ -10686,13 +10761,15 @@ function updateWorkoutTelemetry(){
   let sessSets = 0, sessVol = 0;
   (activeSessionData || []).forEach(function(ex, idx){
     const ce = ex.currentEntry || {};
+    const mMult = ex.isEach ? 2 : 1;
+    const sMult = ex.supersetIsEach ? 2 : 1;
     if(idx === activeExIndex){
       const maxS = ex.sets || 0;
       for(let i = 0; i < maxS; i++){
         const wInp = $('w_' + i), rInp = $('r_' + i);
         const w = wInp ? (parseFloat(wInp.value) || 0) : ((ce.weights && ce.weights[i]) || 0);
         const r = rInp ? (parseFloat(rInp.value) || 0) : ((ce.reps && ce.reps[i]) || 0);
-        if(r > 0){ sessSets++; sessVol += (w * r); }
+        if(r > 0){ sessSets++; sessVol += (w * mMult * r); }
       }
       if(ex.supersetName){
         const ssMax = ex.supersetSets || ex.sets || 0;
@@ -10700,32 +10777,32 @@ function updateWorkoutTelemetry(){
           const swInp = $('sw_' + i), srInp = $('sr_' + i);
           const sw = swInp ? (parseFloat(swInp.value) || 0) : ((ce.supersetWeights && ce.supersetWeights[i]) || 0);
           const sr = srInp ? (parseFloat(srInp.value) || 0) : ((ce.supersetReps && ce.supersetReps[i]) || 0);
-          if(sr > 0){ sessSets++; sessVol += (sw * sr); }
+          if(sr > 0){ sessSets++; sessVol += (sw * sMult * sr); }
         }
       }
     } else {
       (ce.reps || []).forEach(function(r, i){
         const w = (ce.weights && ce.weights[i]) || 0;
-        if((parseFloat(r) || 0) > 0){ sessSets++; sessVol += (parseFloat(w) || 0) * (parseFloat(r) || 0); }
+        if((parseFloat(r) || 0) > 0){ sessSets++; sessVol += (parseFloat(w) || 0) * mMult * (parseFloat(r) || 0); }
       });
       if(ex.supersetName){
         (ce.supersetReps || []).forEach(function(r, i){
           const w = (ce.supersetWeights && ce.supersetWeights[i]) || 0;
-          if((parseFloat(r) || 0) > 0){ sessSets++; sessVol += (parseFloat(w) || 0) * (parseFloat(r) || 0); }
+          if((parseFloat(r) || 0) > 0){ sessSets++; sessVol += (parseFloat(w) || 0) * sMult * (parseFloat(r) || 0); }
         });
       }
     }
     (ce.drops || []).forEach(function(dArr){
       (dArr || []).forEach(function(d){
         const dw = parseFloat(d.w) || 0, dr = parseFloat(d.r) || 0;
-        if(dr > 0){ sessSets++; sessVol += (dw * dr); }
+        if(dr > 0){ sessSets++; sessVol += (dw * mMult * dr); }
       });
     });
     if(ex.supersetName){
       (ce.supersetDrops || []).forEach(function(dArr){
         (dArr || []).forEach(function(d){
           const dw = parseFloat(d.w) || 0, dr = parseFloat(d.r) || 0;
-          if(dr > 0){ sessSets++; sessVol += (dw * dr); }
+          if(dr > 0){ sessSets++; sessVol += (dw * sMult * dr); }
         });
       });
     }
@@ -10746,12 +10823,7 @@ function renderWorkout(){
   if(ex.warmupSets === undefined) ex.warmupSets = 0;
   const isDeload = (typeof isDeloadModeActive === 'function' && isDeloadModeActive());
   const wScreen = $('screen-workout');
-  if(wScreen){
-    wScreen.classList.toggle('deload-mode-active', isDeload);
-    wScreen.classList.toggle('focus-mode', !!appData.focusMode);
-  }
-  const fBtn = $('workoutFocusBtn');
-  if(fBtn) fBtn.textContent = appData.focusMode ? '🎯 Exit Focus' : '🎯 Focus';
+  if(wScreen) wScreen.classList.toggle('deload-mode-active', isDeload);
   const dBanner = $('deloadWorkoutBanner');
   if(dBanner) dBanner.classList.toggle('hidden', !isDeload);
   const mode = appData.globalViewMode || 'all';
@@ -11362,7 +11434,15 @@ function progressFeedback(ex){
     }
   }
 }
-function calc1RMVal(w, r){ w = parseFloat(w) || 0; r = parseFloat(r) || 0; if(w <= 0 || r <= 0) return 0; if(r === 1) return w; return w * (1 + r / 30); }
+function calc1RMVal(w, r){
+  w = parseFloat(w) || 0; r = parseFloat(r) || 0;
+  if(w <= 0 || r <= 0) return 0;
+  if(r === 1) return w;
+  if(r <= 10) return w * (1 + r / 30);
+  // Smooth Lombardi-aligned taper above 10 reps so high-rep isolation sets never inflate 1RM unrealistically
+  const base10 = w * (1 + 10 / 30);
+  return base10 * Math.pow(r / 10, 0.14);
+}
 let _syncWorkoutTimer = null, _syncWorkoutIdleId = null;
 function flushSyncWorkout(){
   if(_syncWorkoutTimer){ clearTimeout(_syncWorkoutTimer); _syncWorkoutTimer = null; }
@@ -11847,7 +11927,7 @@ function finishWorkout(){
     (ce.reps || []).forEach(function(r, i){
       const w = (ce.weights || [])[i] || 0;
       if(r > 0){
-        totalSets++; exSets++; totalReps += r; totalVolume += (w * r);
+        totalSets++; exSets++; totalReps += r; totalVolume += (w * (ex.isEach ? 2 : 1) * r);
         const curRM = calc1RMVal(w, r);
         if(curRM >= bestRM){ bestRM = curRM; bestW = w; bestR = r; }
         if(!isDeload && !ce.techniqueChanged && lh && lh.weights && lh.reps && lh.reps[i] > 0){
@@ -11863,7 +11943,7 @@ function finishWorkout(){
       (ce.supersetReps || []).forEach(function(r, i){
         const w = (ce.supersetWeights || [])[i] || 0;
         if(r > 0){
-          totalSets++; exSets++; totalReps += r; totalVolume += (w * r);
+          totalSets++; exSets++; totalReps += r; totalVolume += (w * (ex.supersetIsEach ? 2 : 1) * r);
           const curRM = calc1RMVal(w, r);
           if(curRM >= bestRM){ bestRM = curRM; bestW = w; bestR = r; }
           if(!isDeload && !ce.techniqueChanged && ls && ls.weights && ls.reps && ls.reps[i] > 0){
@@ -11904,7 +11984,8 @@ function finishWorkout(){
   };
 
   summaryRefs = activeSessionData.map(function(ex){ return { id:ex._id, date: ex.currentEntry && ex.currentEntry.date || 0 }; });
-  commitSession(); save();
+  commitSession(); markProgramsDirty(); save();
+  if(typeof saveIndexedDBSnapshot === 'function') saveIndexedDBSnapshot('Workout Completed (' + (curDay.label || ('Day ' + (curDay.day || 1))) + ')');
   workoutActive = false;
   if($('setsContainer')){ $('setsContainer').innerHTML = ''; delete $('setsContainer').dataset.renderedExId; }
   stopStopwatch(); clearLiveWorkout();
@@ -15501,7 +15582,8 @@ function renderAnalyticsConsistencyAndVolume(){
   appData.programs.forEach(function(p){
     (p.program || []).forEach(function(d){
       (d.exercises || []).forEach(function(ex){
-        const sortedH = (ex.history || []).slice().sort(function(a,b){ return a.date - b.date; });
+        [ex.history || [], ex.supersetName ? (ex.supersetHistory || []) : []].forEach(function(rawArr){
+        const sortedH = rawArr.slice().sort(function(a,b){ return a.date - b.date; });
         let bestSoFar = 0;
         sortedH.forEach(function(h){
           if(!h || !h.date) return;
@@ -15521,6 +15603,7 @@ function renderAnalyticsConsistencyAndVolume(){
             }
           });
           if(hitSet) dayMap[key].lifted = true;
+        });
         });
       });
     });
@@ -19046,62 +19129,26 @@ function checkAutoPopupsOnHome(){
 /* ============================================================================
  * 7. FIRST-TIME-ONLY MULTI-PAGE INTERACTIVE APP TOUR (NAVIGATES ALL PAGES)
  * ============================================================================ */
-const FULL_MULTIPAGE_TOUR_STEPS = [
-  {
-    screen: 'screen-home',
-    selector: '#screen-home .hero',
-    title: '🏠 1/9 · Home Cockpit & Day Readiness',
-    desc: 'Swipe left/right on the day card to switch training days. The ⚡ READY badge tracks real-time 30-min muscle recovery across your split!'
-  },
-  {
-    screen: 'screen-home',
-    selector: '.home-big-btn.workout-launch',
-    title: '💪 2/9 · Launch Live Workout & Cardio',
-    desc: 'Tap Workout to start lifting with pre-filled historical weights, or tap Cardio for timed sessions with automatic water rests.'
-  },
-  {
-    screen: 'screen-home',
-    selector: '#screen-home .card.hud',
-    title: '📅 3/9 · Weight Tracker, Monthly Report & Victory Card',
-    desc: 'Quick-access buttons for your Weekly Body Weight & Goal Graph, Monthly Progress Reports Archive, and Shareable Victory Card!'
-  },
-  {
-    screen: 'screen-editor',
-    selector: '#screen-editor .card.hud',
-    title: '🛠️ 4/9 · Split Editor & Independent ±Step',
-    desc: 'Reorder exercises with 120Hz drag-and-drop, link Supersets (with separate ±Step for Main & Superset!), or tap 🤖 AI Rebuild.'
-  },
-  {
-    screen: 'screen-heatmap',
-    selector: '#homeHeatmapCard',
-    title: '🧬 5/9 · 360° Muscle & Synergist Heatmap',
-    desc: 'Inspect Front & Back muscles (including Lower Back: 48h primary in RDL/Back Extension vs 24h synergist in Hip Thrust/Squat!). Use Time Travel (+6h to +72h) to preview future recovery.'
-  },
-  {
-    screen: 'screen-home',
-    selector: '#cloudHeaderBtn',
-    title: '👤 6/9 · Permanent Account & Cloud Sync',
-    desc: 'Sign in once with your Email & Password (4+ chars) to sync all splits, weights, and timers across devices with automatic single-device protection!'
-  },
-  {
-    screen: 'screen-analytics',
-    selector: '#screen-analytics .card.hud:first-of-type',
-    title: '📈 7/9 · 1RM Charts, Weekly Muscle Targets & Weight Graph',
-    desc: 'Scrub your 1RM lift curve, customize weekly set targets per muscle (🎯 Targets), and track your Cut/Bulk/Recomp weight trend!'
-  },
-  {
-    screen: 'screen-tools',
-    selector: '#screen-tools .card:nth-of-type(1)',
-    title: '🧮 8/9 · Caffeine Clearance, 1RM, Loads & Plates',
-    desc: 'Includes the CYP1A2 Blood Caffeine Calculator (auto-synced with your Athlete Profile weight & age!), 1RM, Pyramid Loads, and 20kg/25kg Plate Loader.'
-  },
-  {
-    screen: 'screen-home',
-    selector: '.header-actions',
-    title: '🎓 9/9 · Live Workout Shortcuts & Settings',
-    desc: 'During a workout, DOUBLE-TAP any Reps box to confirm the set & launch the Rest Timer! Tap ⚙️ Settings anytime to edit your Athlete Profile, Language (EN/AR), or replay this tour.'
+function getLocalizedTourSteps(){
+  const isAr = (appData && appData.lang === 'ar');
+  if(isAr){
+    return [
+      { screen:'screen-home', selector:'#screen-home .hero', title:'🏠 1/5 · اختر يوم التمرين', desc:'اسحب البطاقة يميناً أو يساراً للتبديل بين أيام جدولك، وشاهد جاهزية عضلاتك فوراً.' },
+      { screen:'screen-home', selector:'.home-big-btn.workout-launch', title:'💪 2/5 · ابدأ التمرين وسجّل بسرعة', desc:'اضغط Workout لبدء التمرين؛ اسحب على أي رقم يميناً أو يساراً لتعديله بسرعة، واضغط مرتين على العدّات لتأكيد الجولة وتشغيل الراحة.' },
+      { screen:'screen-editor', selector:'#screen-editor .card.hud', title:'🛠️ 3/5 · تعديل الجدول والسوبرست', desc:'رتّب التمارين بالسحب، أضف سوبرست، أو أنشئ جدولاً جديداً بالذكاء الاصطناعي بضغطة زر.' },
+      { screen:'screen-analytics', selector:'#screen-analytics .card.hud:first-of-type', title:'📈 4/5 · تابع تطورك ووزنك', desc:'راقب تطور أوزانك، الحجم الأسبوعي لكل عضلة، والتقارير الشهرية مع إمكانية تصدير CSV وPDF.' },
+      { screen:'screen-home', selector:'#cloudHeaderBtn', title:'☁️ 5/5 · حسابك والمزامنة الآمنة', desc:'سجّل دخولك بالبريد لحفظ جداولك وسجلاتك عبر أجهزتك بدون فقدان أي بيانات سابقة.' }
+    ];
   }
-];
+  return [
+    { screen:'screen-home', selector:'#screen-home .hero', title:'🏠 1/5 · Pick Your Training Day', desc:'Swipe left or right on this card to switch days and check your muscle readiness at a glance.' },
+    { screen:'screen-home', selector:'.home-big-btn.workout-launch', title:'💪 2/5 · Start & Log Effortlessly', desc:'Tap Workout to begin. Swipe left/right on any number or START to adjust fast, and double-tap Reps to confirm a set & start rest.' },
+    { screen:'screen-editor', selector:'#screen-editor .card.hud', title:'🛠️ 3/5 · Customize Splits & Supersets', desc:'Drag to reorder exercises, link Supersets, or let AI build a custom program in seconds.' },
+    { screen:'screen-analytics', selector:'#screen-analytics .card.hud:first-of-type', title:'📈 4/5 · Track Strength & Reports', desc:'View 1RM trends, weekly muscle targets, body weight progress, and export CSV or PDF reports.' },
+    { screen:'screen-home', selector:'#cloudHeaderBtn', title:'☁️ 5/5 · Cloud Sync & Safe Backups', desc:'Sign in with your email to sync across devices — your existing splits and logs are always safely merged.' }
+  ];
+}
+const FULL_MULTIPAGE_TOUR_STEPS = [];
 
 let tutSteps = [];
 let tutIndex = 0;
@@ -19139,7 +19186,7 @@ function startAppTutorial(force){
 function startFullMultiPageTutorial(){
   safeSetItem('ironPulseFirstTimeOnboardingDoneV4', '1');
   closeNumpad();
-  tutSteps = FULL_MULTIPAGE_TOUR_STEPS.slice();
+  tutSteps = getLocalizedTourSteps();
   tutIndex = 0;
   tutActive = true;
   const ov = $('tutorialOverlay');
@@ -20176,11 +20223,25 @@ async function performAccountLoginWithEmailAndPassword(rawEmail, rawPass, option
   };
 
   if(existingVault && existingVault.appData && typeof existingVault.appData === 'object'){
-    // Existing account found -> merge any newly created local splits into remoteData.programs so ALL splits are preserved!
+    // Safety First: Always save a Pre-SignIn Time-Machine snapshot to IndexedDB before merging!
+    if(typeof saveIndexedDBSnapshot === 'function'){
+      saveIndexedDBSnapshot('Pre-SignIn Safety Backup (' + email + ')');
+    }
     const remoteData = existingVault.appData;
-    const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], appData.programs || []);
-    appData = Object.assign({}, appData, remoteData);
+    const localBackup = JSON.parse(JSON.stringify(appData));
+    const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], localBackup.programs || []);
+    // Union cardioHistory & weightLogs by date so historical logs on this device are NEVER wiped on sign-in!
+    const cardioMap = new Map();
+    (remoteData.cardioHistory || []).concat(localBackup.cardioHistory || []).forEach(function(c){ if(c && c.date) cardioMap.set(c.date, c); });
+    const mergedCardio = Array.from(cardioMap.values()).sort(function(a,b){ return (a.date||0)-(b.date||0); }).slice(-120);
+    const weightMap = new Map();
+    (remoteData.weightLogs || []).concat(localBackup.weightLogs || []).forEach(function(w){ if(w && (w.weekKey || w.date)) weightMap.set(w.weekKey || w.date, w); });
+    const mergedWeights = Array.from(weightMap.values()).sort(function(a,b){ return (a.date||0)-(b.date||0); }).slice(-120);
+    appData = Object.assign({}, localBackup, remoteData);
     appData.programs = mergedPrograms;
+    appData.cardioHistory = mergedCardio;
+    appData.weightLogs = mergedWeights;
+    if(!appData.userName && localBackup.userName) appData.userName = localBackup.userName;
     if(!appData.activeProgramId || !appData.programs.some(function(p){ return p.id === appData.activeProgramId; })){
       appData.activeProgramId = appData.programs[0] ? appData.programs[0].id : 'prog_1';
     }
@@ -20276,6 +20337,9 @@ async function pushCloudVaultSnapshot(claimSessionOwnership){
     appData: cleanCopy
   };
   const ok = await cloudVaultPut(acc.vaultKey, payload);
+  if(typeof pushToPrivateSupabaseDB === 'function'){
+    pushToPrivateSupabaseDB(acc.email, acc.vaultKey, payload).catch(function(){});
+  }
   // Also save encrypted Email Recovery Index locally & to Nostr relays
   try{
     const emailRecKey = await computeEmailRecoveryIndexKey(acc.email);
@@ -20304,7 +20368,7 @@ function scheduleCloudSyncPush(){
   clearTimeout(_cloudPushDebounceTimer);
   _cloudPushDebounceTimer = setTimeout(function(){
     pushCloudVaultSnapshot(false);
-  }, 650);
+  }, 2200);
 }
 
 async function forcePushCloudSyncNow(){
@@ -20893,10 +20957,14 @@ async function confirmAccountPasswordReset(){
 
     const inp = startEl.closest('input.num-target, input[type="text"], input[type="number"]');
     if(!inp || inp.classList.contains('deload-locked-input')) return null;
-    const parent = inp.parentElement;
+    let parent = inp.parentElement;
     if(!parent) return null;
 
-    const btns = Array.prototype.slice.call(parent.querySelectorAll(':scope > button'));
+    let btns = Array.prototype.slice.call(parent.querySelectorAll(':scope > button'));
+    if(btns.length < 2 && parent.parentElement){
+      const grandBtns = Array.prototype.slice.call(parent.parentElement.querySelectorAll(':scope > button'));
+      if(grandBtns.length >= 2){ parent = parent.parentElement; btns = grandBtns; }
+    }
     if(btns.length < 2) return null;
 
     let minusBtn = null, plusBtn = null;
@@ -21405,6 +21473,13 @@ async function confirmAccountPasswordReset(){
 
   document.addEventListener('pointerup', endStepperSwipe, {passive: true});
   document.addEventListener('pointercancel', endStepperSwipe, {passive: true});
+  window.addEventListener('blur', function(){
+    clearHoldTimer();
+    cancelLensAnim();
+    swipeState = null;
+    const l = getLens();
+    if(l) l.classList.remove('active', 'pulse-step', 'tone-minus', 'tone-plus');
+  });
 
   /* --------------------------------------------------------------------------
    * GESTURE 4: WORKOUT SET-TAG LIQUID-GLASS SWIPE (→ COPY LAST SET / ← +DROP SET)
@@ -21556,18 +21631,7 @@ async function confirmAccountPasswordReset(){
 })();
 
 
-/* ============ FOCUS MODE, SUBTLE TARGET BEAT HINT, CSV & PRINTABLE PDF EXPORT ============ */
-function toggleWorkoutFocusMode(){
-  playSound('tap');
-  appData.focusMode = !appData.focusMode;
-  const wScreen = $('screen-workout');
-  if(wScreen) wScreen.classList.toggle('focus-mode', !!appData.focusMode);
-  const fBtn = $('workoutFocusBtn');
-  if(fBtn) fBtn.textContent = appData.focusMode ? '🎯 Exit Focus' : '🎯 Focus';
-  save();
-  toast(appData.focusMode ? '🎯 Focus Mode ON — distractions hidden' : '🎯 Focus Mode OFF');
-}
-
+/* ============ SUBTLE TARGET BEAT HINT, CSV & PRINTABLE PDF EXPORT ============ */
 function updateWorkoutTargetBeatPill(ex, lh, isDeload){
   const pill = $('wTargetBeatPill');
   if(!pill) return;
@@ -21793,6 +21857,302 @@ function exportPrintablePDFReport(monthKeyOpt){
     setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
     toast('📄 Report downloaded — open & tap Print → Save as PDF');
   }
+}
+
+/* ============================================================================
+ * INDEXEDDB TIME-MACHINE DATABASE + PRIVATE MULTI-USER CLOUD DB (SUPABASE)
+ * ============================================================================ */
+// Optional: Paste your Supabase Project URL & Anon Key here once to enable
+// a shared private multi-user cloud database for ALL users of your hosted app!
+const IRON_PULSE_SUPABASE_CONFIG = {
+  url: '',
+  anonKey: ''
+};
+
+function getEffectiveSupabaseConfig(){
+  let url = IRON_PULSE_SUPABASE_CONFIG.url || '';
+  let key = IRON_PULSE_SUPABASE_CONFIG.anonKey || '';
+  try{
+    const saved = JSON.parse(safeGetItem('ironPulseSupabaseCfgV1') || 'null');
+    if(saved && saved.url && saved.key){ url = saved.url; key = saved.key; }
+  }catch(_){}
+  url = String(url || '').trim().replace(/\/+$/, '');
+  key = String(key || '').trim();
+  return { url: url, key: key, configured: !!(url && key && url.indexOf('https://') === 0) };
+}
+
+let _ipIdbPromise = null;
+function openIronPulseIDB(){
+  if(_ipIdbPromise) return _ipIdbPromise;
+  _ipIdbPromise = new Promise(function(resolve){
+    if(!window.indexedDB){ resolve(null); return; }
+    try{
+      const req = indexedDB.open('IRON_PULSE_DB_V1', 1);
+      req.onupgradeneeded = function(ev){
+        const db = ev.target.result;
+        if(!db.objectStoreNames.contains('snapshots')){
+          db.createObjectStore('snapshots', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = function(ev){ resolve(ev.target.result); };
+      req.onerror = function(){ resolve(null); };
+    }catch(_){ resolve(null); }
+  });
+  return _ipIdbPromise;
+}
+
+async function saveIndexedDBSnapshot(reason){
+  try{
+    const db = await openIronPulseIDB();
+    if(!db) return false;
+    const snap = {
+      id: Date.now(),
+      reason: String(reason || 'Auto Backup'),
+      date: Date.now(),
+      splitsCount: (appData.programs || []).length,
+      data: JSON.parse(JSON.stringify(appData))
+    };
+    await new Promise(function(resolve){
+      const tx = db.transaction('snapshots', 'readwrite');
+      const store = tx.objectStore('snapshots');
+      store.put(snap);
+      const allReq = store.getAllKeys();
+      allReq.onsuccess = function(){
+        const keys = (allReq.result || []).sort(function(a, b){ return a - b; });
+        while(keys.length > 12){
+          store.delete(keys.shift());
+        }
+      };
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror = function(){ resolve(false); };
+    });
+    return true;
+  }catch(_){ return false; }
+}
+
+async function listIndexedDBSnapshots(){
+  try{
+    const db = await openIronPulseIDB();
+    if(!db) return [];
+    return await new Promise(function(resolve){
+      const tx = db.transaction('snapshots', 'readonly');
+      const req = tx.objectStore('snapshots').getAll();
+      req.onsuccess = function(){
+        const arr = (req.result || []).sort(function(a, b){ return (b.date || 0) - (a.date || 0); });
+        resolve(arr);
+      };
+      req.onerror = function(){ resolve([]); };
+    });
+  }catch(_){ return []; }
+}
+
+async function restoreIndexedDBSnapshot(snapId){
+  const snaps = await listIndexedDBSnapshots();
+  const target = snaps.find(function(s){ return String(s.id) === String(snapId); });
+  if(!target || !target.data){ toast('Snapshot not found'); return; }
+  askConfirm('Restore Snapshot', 'Restore "' + target.reason + '" from ' + new Date(target.date).toLocaleString() + '? Current state will be backed up first.', async function(){
+    await saveIndexedDBSnapshot('Before Restore Rollback');
+    const curAuth = appData.cloudAccount;
+    appData = JSON.parse(JSON.stringify(target.data));
+    if(!appData.cloudAccount && curAuth) appData.cloudAccount = curAuth;
+    normalizePrograms();
+    if(typeof syncSavedCustomExercises === 'function') syncSavedCustomExercises();
+    safeSetItem('gymTrackerData', JSON.stringify(appData));
+    applyTheme(); applyPower(); refreshUnitUI(); syncViewModeUI();
+    closeModal('modal-db-console');
+    route(true);
+    playSound('success');
+    toast('⏱️ Restored snapshot successfully!');
+  });
+}
+
+async function createManualDBSnapshot(){
+  playSound('tap');
+  const ok = await saveIndexedDBSnapshot('Manual Save Point');
+  if(ok){
+    playSound('success');
+    toast('💾 Snapshot saved to IndexedDB');
+    renderDatabaseConsoleUI();
+  }
+}
+
+async function pushToPrivateSupabaseDB(email, vaultKey, payloadObj){
+  const cfg = getEffectiveSupabaseConfig();
+  if(!cfg.configured || !email) return false;
+  const cleanEmail = String(email).trim().toLowerCase();
+  const headers = {
+    'apikey': cfg.key,
+    'Authorization': 'Bearer ' + cfg.key,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates'
+  };
+  const body = {
+    email: cleanEmail,
+    vault_key: vaultKey || '',
+    user_name: (payloadObj && payloadObj.appData && payloadObj.appData.userName) || '',
+    device_label: (payloadObj && payloadObj.activeDeviceLabel) || getCurrentDeviceLabel(),
+    updated_at: new Date().toISOString(),
+    app_data: (payloadObj && payloadObj.appData) || appData
+  };
+  try{
+    const res = await fetch(cfg.url + '/rest/v1/iron_pulse_users?on_conflict=email', {
+      method: 'POST', headers: headers, body: JSON.stringify(body)
+    });
+    return res.ok;
+  }catch(_){ return false; }
+}
+
+async function openDatabaseConsoleModal(){
+  playSound('tap');
+  openModal('modal-db-console');
+  await renderDatabaseConsoleUI();
+}
+
+async function renderDatabaseConsoleUI(){
+  let totalSets = 0;
+  (appData.programs || []).forEach(function(p){
+    (p.program || []).forEach(function(d){
+      (d.exercises || []).forEach(function(ex){
+        (ex.history || []).forEach(function(h){ (h.reps || []).forEach(function(r){ if(parseFloat(r) > 0) totalSets++; }); });
+        (ex.supersetHistory || []).forEach(function(h){ (h.reps || []).forEach(function(r){ if(parseFloat(r) > 0) totalSets++; }); });
+      });
+    });
+  });
+  const kb = Math.max(1, Math.round((JSON.stringify(appData).length * 2) / 1024));
+  const snaps = await listIndexedDBSnapshots();
+  if($('dbStatSplits')) $('dbStatSplits').textContent = (appData.programs || []).length;
+  if($('dbStatSets')) $('dbStatSets').textContent = totalSets;
+  if($('dbStatSize')) $('dbStatSize').textContent = kb + ' KB';
+  if($('dbStatSnaps')) $('dbStatSnaps').textContent = snaps.length;
+
+  const listEl = $('dbSnapshotsList');
+  if(listEl){
+    if(!snaps.length){
+      listEl.innerHTML = '<div class="micro subtle center" style="padding:8px">No snapshots yet — tap + Save Point to create one.</div>';
+    } else {
+      listEl.innerHTML = snaps.map(function(s){
+        return '<div class="row-between" style="padding:5px 7px;border-radius:8px;background:rgba(148,163,184,.08);gap:6px">' +
+          '<div style="min-width:0;flex:1"><div style="font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeAttr(s.reason) + '</div>' +
+          '<div class="micro subtle">' + new Date(s.date).toLocaleString() + ' · ' + (s.splitsCount || 0) + ' splits</div></div>' +
+          '<button type="button" class="btn xs blue" onclick="restoreIndexedDBSnapshot(\'' + s.id + '\')">↺ Restore</button></div>';
+      }).join('');
+    }
+  }
+
+  const cfg = getEffectiveSupabaseConfig();
+  if($('sbUrlInput')) $('sbUrlInput').value = cfg.url || '';
+  if($('sbKeyInput')) $('sbKeyInput').value = cfg.key || '';
+  const badge = $('dbCloudStatusBadge');
+  if(badge){
+    badge.textContent = cfg.configured ? '🟢 Supabase Active' : 'Local + Relay';
+    badge.style.color = cfg.configured ? 'var(--green-t)' : 'var(--blue-t)';
+  }
+}
+
+async function saveSupabaseConfigUI(){
+  const url = ($('sbUrlInput') ? $('sbUrlInput').value : '').trim().replace(/\/+$/, '');
+  const key = ($('sbKeyInput') ? $('sbKeyInput').value : '').trim();
+  if(!url || !key){
+    safeRemoveItem('ironPulseSupabaseCfgV1');
+    toast('☁️ Private Supabase config cleared');
+    renderDatabaseConsoleUI();
+    return;
+  }
+  safeSetItem('ironPulseSupabaseCfgV1', JSON.stringify({ url: url, key: key }));
+  toast('⏳ Testing Supabase connection...');
+  const email = (appData.cloudAccount && appData.cloudAccount.email) || (appData.userName ? (appData.userName.toLowerCase().replace(/\s+/g,'_') + '@local') : 'admin@local');
+  const ok = await pushToPrivateSupabaseDB(email, (appData.cloudAccount && appData.cloudAccount.vaultKey) || '', { appData: appData, activeDeviceLabel: getCurrentDeviceLabel() });
+  renderDatabaseConsoleUI();
+  if(ok){ playSound('success'); toast('🟢 Supabase Connected & Synced!'); }
+  else { playSound('warn'); toast('⚠️ Saved, but sync failed — check URL, Key & SQL table setup'); }
+}
+
+function copySupabaseSQLSchema(){
+  const sql = [
+    'create table if not exists public.iron_pulse_users (',
+    '  email text primary key,',
+    '  vault_key text,',
+    '  user_name text,',
+    '  device_label text,',
+    '  updated_at timestamptz default now(),',
+    '  app_data jsonb not null',
+    ');',
+    'alter table public.iron_pulse_users enable row level security;',
+    'create policy "iron_pulse_rw" on public.iron_pulse_users for all using (true) with check (true);'
+  ].join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(sql).then(function(){
+      playSound('success');
+      toast('📋 SQL schema copied! Paste it into Supabase → SQL Editor → Run');
+    }).catch(function(){ prompt('Copy SQL:', sql); });
+  } else {
+    prompt('Copy SQL:', sql);
+  }
+}
+
+async function adminLookupUserBackup(){
+  const cfg = getEffectiveSupabaseConfig();
+  const out = $('dbLookupResult');
+  const email = ($('dbLookupEmailInput') ? $('dbLookupEmailInput').value : '').trim().toLowerCase();
+  if(!cfg.configured){
+    if(out) out.textContent = '⚠️ Connect your Supabase Project URL & Key above first.';
+    return;
+  }
+  if(!email){ toast('Enter user email to look up'); return; }
+  if(out) out.textContent = '⏳ Searching cloud database...';
+  try{
+    const res = await fetch(cfg.url + '/rest/v1/iron_pulse_users?email=eq.' + encodeURIComponent(email) + '&select=*', {
+      headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+    });
+    const rows = res.ok ? await res.json() : [];
+    if(!rows || !rows.length){
+      if(out) out.textContent = 'No record found for ' + email;
+      return;
+    }
+    const rec = rows[0];
+    window._lastAdminLookupRec = rec;
+    const spCnt = (rec.app_data && rec.app_data.programs) ? rec.app_data.programs.length : 0;
+    if(out){
+      out.innerHTML = '<div style="padding:6px 8px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid var(--green-b);margin-top:4px">' +
+        '<div><b>' + escapeAttr(rec.user_name || rec.email) + '</b> · ' + spCnt + ' splits · Updated ' + new Date(rec.updated_at).toLocaleString() + '</div>' +
+        '<div class="row" style="gap:5px;margin-top:5px">' +
+          '<button type="button" class="btn xs green" onclick="downloadAdminLookupJSON()">📥 Download User JSON</button>' +
+          '<button type="button" class="btn xs blue" onclick="restoreAdminLookupHere()">↺ Load on This Device</button>' +
+        '</div></div>';
+    }
+  }catch(e){
+    if(out) out.textContent = '⚠️ Lookup error — check network or Supabase permissions.';
+  }
+}
+
+function downloadAdminLookupJSON(){
+  const rec = window._lastAdminLookupRec;
+  if(!rec || !rec.app_data) return;
+  const blob = new Blob([JSON.stringify(rec.app_data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'IRON_PULSE_Recovery_' + String(rec.email || 'user').replace(/[^a-z0-9]/gi, '_') + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  toast('📥 Downloaded recovery JSON for ' + rec.email);
+}
+
+function restoreAdminLookupHere(){
+  const rec = window._lastAdminLookupRec;
+  if(!rec || !rec.app_data) return;
+  askConfirm('Load User Backup', 'Load ' + rec.email + ' data onto this device? Your current data will be saved to Time-Machine first.', async function(){
+    await saveIndexedDBSnapshot('Before Admin Recovery Load');
+    const curAuth = appData.cloudAccount;
+    appData = JSON.parse(JSON.stringify(rec.app_data));
+    if(!appData.cloudAccount && curAuth) appData.cloudAccount = curAuth;
+    normalizePrograms();
+    safeSetItem('gymTrackerData', JSON.stringify(appData));
+    closeModal('modal-db-console');
+    route(true);
+    playSound('success');
+    toast('🟢 Loaded backup for ' + rec.email);
+  });
 }
 
 window.onload = function(){
