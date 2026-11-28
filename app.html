@@ -266,16 +266,6 @@ html:not([data-skin]) .wp-cyber,
 .seg, .weight-wrap, .reps-wrap, .stepper-row, .timer-controls, .w-step-box, .num-target-proxy{
   touch-action:pan-y;
 }
-.btn-google-oauth{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  width:100%;padding:10px 14px;border-radius:12px;font-weight:800;font-size:13px;
-  background:#ffffff;color:#1f2937;border:1px solid rgba(148,163,184,.35);
-  box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;
-  transition:transform .14s ease, box-shadow .14s ease;
-}
-.btn-google-oauth:active{transform:scale(.98)}
-.oauth-divider{display:flex;align-items:center;gap:8px;margin:9px 0;color:var(--txt-3);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
-.oauth-divider::before,.oauth-divider::after{content:"";flex:1;height:1px;background:var(--line)}
 /* Step-by-Step A2HS Visual Browser Mockups */
 .a2hs-visual-box{
   width:100%;border-radius:14px;padding:12px;
@@ -2121,10 +2111,8 @@ body[data-idle="1"] .marble-veins{
           <h1 class="h1" style="color:var(--green-t);margin-bottom:2px">IRON PULSE</h1>
           <p class="muted tiny" style="margin-bottom:12px">Cloud Sync · Splits · Recovery &amp; Analytics</p>
 
-          <!-- STEP 1: OFFICIAL GOOGLE SIGN-IN + EMAIL & PASSWORD -->
+          <!-- STEP 1: EMAIL & PASSWORD ONLY (NO NAME FIELD HERE) -->
           <div id="welcomeCredsPane">
-            <button type="button" class="btn-google-oauth" onclick="signInWithGoogleOfficial()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
-            <div class="oauth-divider">or with email</div>
             <div style="text-align:left" class="stack gap-1">
               <div>
                 <label class="label">Email</label>
@@ -4280,7 +4268,6 @@ body[data-idle="1"] .marble-veins{
         <div class="stack gap-1">
           <input type="url" id="sbUrlInput" placeholder="https://YOUR_PROJECT.supabase.co" style="font-size:11px;padding:6px 8px">
           <input type="password" id="sbKeyInput" placeholder="Supabase Anon Public Key" style="font-size:11px;padding:6px 8px">
-          <input type="text" id="googleClientIdInput" placeholder="Google OAuth Client ID (optional, for direct Google Sign-In)" style="font-size:11px;padding:6px 8px">
           <div class="grid-2" style="gap:5px;margin-top:2px">
             <button type="button" class="btn xs blue" onclick="saveSupabaseConfigUI()">💾 Save &amp; Sync</button>
             <button type="button" class="btn xs purple" onclick="copySupabaseSQLSchema()">📋 Copy SQL Setup</button>
@@ -4339,9 +4326,7 @@ body[data-idle="1"] .marble-veins{
       <!-- SIGN-IN / REGISTER PANE -->
       <div id="cloudSignInFormPane" class="stack gap-2">
         <div class="card glass" style="padding:12px;border-color:var(--blue-b)">
-          <div class="h4" style="color:var(--blue-t);margin-bottom:8px">🔑 Sign In / Create Account</div>
-          <button type="button" class="btn-google-oauth" onclick="signInWithGoogleOfficial()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>Continue with Google</span></button>
-          <div class="oauth-divider">or with email</div>
+          <div class="h4" style="color:var(--blue-t);margin-bottom:6px">🔑 Sign In / Create Account</div>
           <label class="label">Email</label>
           <input type="email" id="cloudAuthEmailInput" placeholder="you@email.com" style="margin-bottom:8px;font-size:13.5px;padding:10px">
           <div class="row-between">
@@ -21898,19 +21883,6 @@ const IRON_PULSE_SUPABASE_CONFIG = {
   url: '',
   anonKey: ''
 };
-// Optional: Paste your Google OAuth 2.0 Web Client ID (from console.cloud.google.com)
-// to enable direct Official "Continue with Google" redirect even without Supabase!
-const IRON_PULSE_GOOGLE_OAUTH = {
-  clientId: ''
-};
-function getEffectiveGoogleClientId(){
-  let cid = IRON_PULSE_GOOGLE_OAUTH.clientId || '';
-  try{
-    const saved = safeGetItem('ironPulseGoogleClientIdV1');
-    if(saved) cid = saved;
-  }catch(_){}
-  return String(cid || '').trim();
-}
 
 function getEffectiveSupabaseConfig(){
   let url = IRON_PULSE_SUPABASE_CONFIG.url || '';
@@ -22085,7 +22057,6 @@ async function renderDatabaseConsoleUI(){
   const cfg = getEffectiveSupabaseConfig();
   if($('sbUrlInput')) $('sbUrlInput').value = cfg.url || '';
   if($('sbKeyInput')) $('sbKeyInput').value = cfg.key || '';
-  if($('googleClientIdInput')) $('googleClientIdInput').value = getEffectiveGoogleClientId() || '';
   const badge = $('dbCloudStatusBadge');
   if(badge){
     badge.textContent = cfg.configured ? '🟢 Supabase Active' : 'Local + Relay';
@@ -22096,12 +22067,9 @@ async function renderDatabaseConsoleUI(){
 async function saveSupabaseConfigUI(){
   const url = ($('sbUrlInput') ? $('sbUrlInput').value : '').trim().replace(/\/+$/, '');
   const key = ($('sbKeyInput') ? $('sbKeyInput').value : '').trim();
-  const gCid = ($('googleClientIdInput') ? $('googleClientIdInput').value : '').trim();
-  if(gCid) safeSetItem('ironPulseGoogleClientIdV1', gCid);
-  else safeRemoveItem('ironPulseGoogleClientIdV1');
   if(!url || !key){
     safeRemoveItem('ironPulseSupabaseCfgV1');
-    toast(gCid ? '🟢 Saved Google OAuth Client ID!' : '☁️ Private Cloud config cleared');
+    toast('☁️ Private Supabase config cleared');
     renderDatabaseConsoleUI();
     return;
   }
@@ -22202,111 +22170,6 @@ function restoreAdminLookupHere(){
   });
 }
 
-/* ============ OFFICIAL GOOGLE SIGN-IN (OAUTH 2.0 REDIRECT & CALLBACK) ============ */
-function signInWithGoogleOfficial(){
-  playSound('tap');
-  const redirectUri = window.location.origin + window.location.pathname;
-  if(!/^https?:\/\//i.test(redirectUri)){
-    toast('⚠️ Official Google Sign-In requires opening the app via HTTPS (e.g. GitHub Pages).', 4200);
-    return;
-  }
-  const sbCfg = getEffectiveSupabaseConfig();
-  const gCid = getEffectiveGoogleClientId();
-
-  // Save a Pre-SignIn safety snapshot before redirecting to Google
-  if(typeof saveIndexedDBSnapshot === 'function'){
-    saveIndexedDBSnapshot('Pre-Google Sign-In Backup');
-  }
-
-  // Path 1: Supabase Native Google OAuth (redirects officially to accounts.google.com)
-  if(sbCfg.configured){
-    safeSetItem('ironPulsePendingOAuthProvider', 'supabase_google');
-    const authUrl = sbCfg.url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectUri);
-    window.location.href = authUrl;
-    return;
-  }
-
-  // Path 2: Direct Official Google OAuth 2.0 (redirects officially to accounts.google.com)
-  if(gCid){
-    safeSetItem('ironPulsePendingOAuthProvider', 'direct_google');
-    const state = 'ip_' + Date.now();
-    safeSetItem('ironPulseOAuthState', state);
-    const authUrl = 'https://accounts.google.com/o/oauth2/v2/auth' +
-      '?client_id=' + encodeURIComponent(gCid) +
-      '&redirect_uri=' + encodeURIComponent(redirectUri) +
-      '&response_type=token' +
-      '&scope=' + encodeURIComponent('openid email profile') +
-      '&prompt=select_account' +
-      '&state=' + encodeURIComponent(state);
-    window.location.href = authUrl;
-    return;
-  }
-
-  // Neither configured yet -> guide admin directly to Database & Cloud Console
-  closeModal('modal-cloud-auth');
-  openDatabaseConsoleModal();
-  toast('ℹ️ Paste your Google OAuth Client ID (or Supabase URL + Key) once to activate Official Google Sign-In!', 4500);
-}
-
-async function handleOAuthReturnOnLoad(){
-  const hash = window.location.hash || '';
-  if(hash.indexOf('access_token=') < 0) return false;
-  const params = new URLSearchParams(hash.replace(/^#/, ''));
-  const accessToken = params.get('access_token');
-  if(!accessToken) return false;
-
-  // Clean URL hash immediately so token is never left in browser history
-  try{ window.history.replaceState(null, document.title, window.location.pathname + window.location.search); }catch(_){}
-
-  const provider = safeGetItem('ironPulsePendingOAuthProvider') || 'direct_google';
-  safeRemoveItem('ironPulsePendingOAuthProvider');
-
-  try{
-    let gEmail = '', gName = '', gSub = '';
-    if(provider === 'supabase_google'){
-      const sbCfg = getEffectiveSupabaseConfig();
-      if(sbCfg.configured){
-        const r = await fetch(sbCfg.url + '/auth/v1/user', {
-          headers: { 'apikey': sbCfg.key, 'Authorization': 'Bearer ' + accessToken }
-        });
-        if(r.ok){
-          const u = await r.json();
-          gEmail = String(u.email || '').trim().toLowerCase();
-          gSub = String(u.id || '');
-          gName = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || '';
-        }
-      }
-    } else {
-      const r = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-        headers: { 'Authorization': 'Bearer ' + accessToken }
-      });
-      if(r.ok){
-        const u = await r.json();
-        gEmail = String(u.email || '').trim().toLowerCase();
-        gSub = String(u.sub || '');
-        gName = String(u.name || '');
-      }
-    }
-
-    if(!gEmail){
-      toast('⚠️ Google Sign-In could not verify your email. Please try again.');
-      return false;
-    }
-
-    // Complete login using deterministic Google-verified vault key & non-destructive merge!
-    const syntheticPass = 'google_oauth_v2::' + (gSub || gEmail);
-    await performAccountLoginWithEmailAndPassword(gEmail, syntheticPass, gName, null);
-    if(gName && !appData.userName){
-      appData.userName = gName;
-      save();
-    }
-    return true;
-  }catch(_){
-    toast('⚠️ Google Sign-In failed — check network connection.');
-    return false;
-  }
-}
-
 window.onload = function(){
   load();
   ensurePersistentAccountRestored();
@@ -22320,11 +22183,9 @@ window.onload = function(){
   renderWeightProgressChart();
   refreshCloudAuthUI();
   initSwipeGestures();
-  handleOAuthReturnOnLoad().then(function(handled){
-    if(!handled && appData.cloudAccount && appData.cloudAccount.vaultKey){
-      reclaimCloudSessionHere(true);
-    }
-  });
+  if(appData.cloudAccount && appData.cloudAccount.vaultKey){
+    reclaimCloudSessionHere(true);
+  }
 };
 </script>
 </body>
