@@ -13596,12 +13596,21 @@ function switchProgram(id){
 function removeProgram(id){
   playSound('warn');
   askConfirm('Delete Split', 'Are you sure you want to delete this split?', function(){
-    appData.programs = appData.programs.filter(function(p){ return p.id !== id; });
+    if(!appData.deletedProgramIds || typeof appData.deletedProgramIds !== 'object') appData.deletedProgramIds = {};
+    appData.deletedProgramIds[id] = Date.now();
+    appData.programs = (appData.programs || []).filter(function(p){ return p.id !== id; });
+    if(!appData.programs.length){
+      appData.programs.push({ id: 'prog_' + Date.now(), name: 'IRON PULSE', program: [] });
+    }
     if(appData.activeProgramId === id) appData.activeProgramId = appData.programs[0].id;
+    appData.currentDayIndex = 0;
     currentScreen = '';
-    save();
+    markProgramsDirty();
+    flushSave();
+    if(typeof pushCloudVaultSnapshot === 'function') pushCloudVaultSnapshot(false);
     renderProgramsList();
     route(true);
+    toast('🗑️ Split deleted permanently');
   });
 }
 function createProgram(){
@@ -20344,7 +20353,8 @@ async function performAccountLoginWithEmailAndPassword(rawEmail, rawPass, option
     }
     const remoteData = existingVault.appData;
     const localBackup = JSON.parse(JSON.stringify(appData));
-    const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], localBackup.programs || []);
+    const mergedDel = unionDeletedProgramIds(remoteData.deletedProgramIds, localBackup.deletedProgramIds);
+    const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], localBackup.programs || [], mergedDel);
     // Union cardioHistory & weightLogs by date so historical logs on this device are NEVER wiped on sign-in!
     const cardioMap = new Map();
     (remoteData.cardioHistory || []).concat(localBackup.cardioHistory || []).forEach(function(c){ if(c && c.date) cardioMap.set(c.date, c); });
@@ -20353,6 +20363,7 @@ async function performAccountLoginWithEmailAndPassword(rawEmail, rawPass, option
     (remoteData.weightLogs || []).concat(localBackup.weightLogs || []).forEach(function(w){ if(w && (w.weekKey || w.date)) weightMap.set(w.weekKey || w.date, w); });
     const mergedWeights = Array.from(weightMap.values()).sort(function(a,b){ return (a.date||0)-(b.date||0); }).slice(-120);
     appData = Object.assign({}, localBackup, remoteData);
+    appData.deletedProgramIds = mergedDel;
     appData.programs = mergedPrograms;
     appData.cardioHistory = mergedCardio;
     appData.weightLogs = mergedWeights;
@@ -20554,8 +20565,10 @@ async function checkCloudSessionLockOnce(){
   if((remote.updatedAt || 0) > (acc.lastSyncTs || 0) + 5000 && remote.activeSessionId && remote.activeSessionId !== MY_SESSION_INSTANCE_ID){
     // Auto-pull newer cloud changes silently when idle instead of kicking the user out!
     if(!workoutActive && !cardioInt){
-      const mergedProgs = mergeAccountSplitsArray(remote.appData.programs || [], appData.programs || []);
+      const mergedDel = unionDeletedProgramIds(remote.appData.deletedProgramIds, appData.deletedProgramIds);
+      const mergedProgs = mergeAccountSplitsArray(remote.appData.programs || [], appData.programs || [], mergedDel);
       appData = Object.assign({}, appData, remote.appData);
+      appData.deletedProgramIds = mergedDel;
       appData.programs = mergedProgs;
       appData.cloudAccount = acc;
       acc.lastSyncTs = remote.updatedAt;
@@ -20592,8 +20605,10 @@ async function reclaimCloudSessionHere(silentOnStartup){
   const remote = await cloudVaultGet(acc.vaultKey, true);
   const localSyncTs = acc.lastSyncTs || 0;
   if(remote && remote.appData && (!silentOnStartup || (remote.updatedAt || 0) > localSyncTs)){
-    const mergedProgs = mergeAccountSplitsArray(remote.appData.programs || [], appData.programs || []);
+    const mergedDel = unionDeletedProgramIds(remote.appData.deletedProgramIds, appData.deletedProgramIds);
+    const mergedProgs = mergeAccountSplitsArray(remote.appData.programs || [], appData.programs || [], mergedDel);
     appData = Object.assign({}, appData, remote.appData);
+    appData.deletedProgramIds = mergedDel;
     appData.programs = mergedProgs;
     appData.cloudAccount = acc;
     acc.lastSyncTs = remote.updatedAt || Date.now();
@@ -20625,7 +20640,27 @@ async function reclaimCloudSessionHere(silentOnStartup){
   startCloudSessionHeartbeat();
 }
 
-function mergeAccountSplitsArray(remoteProgs, localProgs){
+function unionDeletedProgramIds(remoteDel, localDel){
+  const out = {};
+  [remoteDel, localDel].forEach(function(srcMap){
+    if(!srcMap || typeof srcMap !== 'object') return;
+    Object.keys(srcMap).forEach(function(k){
+      const ts = Number(srcMap[k]) || 0;
+      if(ts > (out[k] || 0)) out[k] = ts;
+    });
+  });
+  return out;
+}
+
+function mergeAccountSplitsArray(remoteProgs, localProgs, deletedMap){
+  const delSet = deletedMap || (appData && appData.deletedProgramIds) || {};
+  function isDeletedSplit(sp){
+    if(!sp || !sp.id) return false;
+    const delTs = Number(delSet[sp.id]) || 0;
+    if(!delTs) return false;
+    const createdTs = Number(sp.createdAt) || 0;
+    return createdTs <= delTs;
+  }
   const result = [];
   const byId = {};
 
@@ -20641,7 +20676,7 @@ function mergeAccountSplitsArray(remoteProgs, localProgs){
   }
 
   (remoteProgs || []).forEach(function(rp){
-    if(!rp || !Array.isArray(rp.program) || rp.program.length === 0) return;
+    if(!rp || isDeletedSplit(rp) || !Array.isArray(rp.program) || rp.program.length === 0) return;
     const copy = JSON.parse(JSON.stringify(rp));
     result.push(copy);
     byId[copy.id] = copy;
@@ -20678,7 +20713,7 @@ function mergeAccountSplitsArray(remoteProgs, localProgs){
   }
 
   (localProgs || []).forEach(function(lp){
-    if(!lp || !Array.isArray(lp.program) || lp.program.length === 0) return;
+    if(!lp || isDeletedSplit(lp) || !Array.isArray(lp.program) || lp.program.length === 0) return;
     if(byId[lp.id]){
       const existing = byId[lp.id];
       const idx = result.indexOf(existing);
@@ -22679,12 +22714,14 @@ async function handleGoogleOAuthReturnOnLoad(){
     const localBackup = JSON.parse(JSON.stringify(appData));
     if(existingVault && existingVault.appData && typeof existingVault.appData === 'object'){
       const remoteData = existingVault.appData;
-      const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], localBackup.programs || []);
+      const mergedDel = unionDeletedProgramIds(remoteData.deletedProgramIds, localBackup.deletedProgramIds);
+      const mergedPrograms = mergeAccountSplitsArray(remoteData.programs || [], localBackup.programs || [], mergedDel);
       const cardioMap = new Map();
       (remoteData.cardioHistory || []).concat(localBackup.cardioHistory || []).forEach(function(c){ if(c && c.date) cardioMap.set(c.date, c); });
       const weightMap = new Map();
       (remoteData.weightLogs || []).concat(localBackup.weightLogs || []).forEach(function(w){ if(w && (w.weekKey || w.date)) weightMap.set(w.weekKey || w.date, w); });
       appData = Object.assign({}, localBackup, remoteData);
+      appData.deletedProgramIds = mergedDel;
       appData.programs = mergedPrograms;
       appData.cardioHistory = Array.from(cardioMap.values()).sort(function(a,b){ return (a.date||0)-(b.date||0); }).slice(-120);
       appData.weightLogs = Array.from(weightMap.values()).sort(function(a,b){ return (a.date||0)-(b.date||0); }).slice(-120);
