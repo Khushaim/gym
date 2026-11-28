@@ -2681,7 +2681,6 @@ body[data-idle="1"] .marble-veins{
               <button class="chip green" onclick="openQuickLoads()" title="Weights by Reps / Pyramid Calculator">📊 Loads</button>
               <button class="chip amber" onclick="openQuickPlates()" title="Plate Loader Popup">💿 Plates</button>
               <button class="chip" onclick="activatePip('workout')" title="Floating Mini Timer">👁️ PiP</button>
-              <button class="chip blue" onclick="openExerciseFormGuideModal()" title="Instant Biomechanics &amp; Form Video Guide">🎬 Form</button>
             </div>
           </div>
           <div class="bar"><div class="bar-fill" id="workoutProgressBar"></div></div>
@@ -4248,39 +4247,6 @@ body[data-idle="1"] .marble-veins{
   </div>
 </div>
 
-<!-- PRO BIOMECHANICS & INSTANT FORM DEMO MODAL -->
-<div class="modal" id="modal-form-guide">
-  <div class="modal-card" style="max-height:86dvh">
-    <div class="modal-head">
-      <div>
-        <span class="modal-title" style="color:var(--blue-t)" id="formGuideTitle">🎬 Form &amp; Technique Guide</span>
-        <div class="micro subtle" id="formGuideMuscles">Primary · Synergists</div>
-      </div>
-      <button class="btn sq-sm" onclick="closeModal('modal-form-guide')">✕</button>
-    </div>
-    <div id="formGuideSSTabs" class="seg hidden" style="width:100%;margin-bottom:4px">
-      <div class="seg-glass-pill"></div>
-      <div class="seg-btn on" id="formGuideMainTab" style="flex:1" onclick="renderFormGuideTarget('main')">Main Exercise</div>
-      <div class="seg-btn" id="formGuideSSTab" style="flex:1" onclick="renderFormGuideTarget('super')">⚡ Superset</div>
-    </div>
-    <div class="modal-body" style="gap:8px">
-      <div class="card glass" style="padding:10px 11px;border-color:var(--green-b)">
-        <div class="h4" style="color:var(--green-t);margin-bottom:5px">✅ Key Execution Cues</div>
-        <div id="formGuideCues" class="stack gap-1" style="font-size:11.5px;line-height:1.45"></div>
-      </div>
-      <div class="card glass" style="padding:9px 11px;border-color:var(--amber-b)">
-        <div class="h4" style="color:var(--amber-t);margin-bottom:4px">⚠️ Common Mistake to Avoid</div>
-        <div id="formGuideMistake" style="font-size:11.5px;line-height:1.45;color:var(--txt-2)"></div>
-      </div>
-      <div class="grid-2" style="gap:6px">
-        <a id="formGuideShortBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="text-decoration:none;text-align:center">▶ 30s Form Short</a>
-        <a id="formGuideFullBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn blue sm" style="text-decoration:none;text-align:center">🎥 Full Tutorial</a>
-      </div>
-    </div>
-    <button class="btn block" onclick="closeModal('modal-form-guide')">Close</button>
-  </div>
-</div>
-
 <!-- DATABASE, TIME-MACHINE SNAPSHOTS & PRIVATE MULTI-USER CLOUD CONSOLE -->
 <div class="modal" id="modal-db-console">
   <div class="modal-card" style="max-height:88dvh">
@@ -4321,17 +4287,51 @@ body[data-idle="1"] .marble-veins{
         </div>
       </div>
 
-      <div class="card glass" style="padding:9px 10px;border-color:var(--purple-b)">
-        <div class="h4" style="color:var(--purple-t);margin-bottom:4px">🛟 Admin User Recovery Lookup</div>
-        <div class="micro subtle" style="margin-bottom:6px">Look up any user's latest Google Cloud Firestore backup by email to inspect, download, or restore.</div>
-        <div class="row" style="gap:5px">
-          <input type="email" id="dbLookupEmailInput" placeholder="user@email.com" style="flex:1;font-size:11px;padding:6px 8px">
-          <button type="button" class="btn xs purple" onclick="adminLookupUserBackup()">🔍 Lookup</button>
-        </div>
-        <div id="dbLookupResult" class="micro subtle" style="margin-top:6px"></div>
-      </div>
+
     </div>
     <button class="btn primary block" onclick="closeModal('modal-db-console')">Done ✓</button>
+  </div>
+</div>
+
+<!-- FOUNDER-ONLY ADMIN USERS & ANALYTICS DASHBOARD (HIDDEN FROM REGULAR USERS) -->
+<div class="modal" id="modal-admin-panel">
+  <div class="modal-card" style="max-height:90dvh">
+    <div class="modal-head">
+      <div>
+        <span class="modal-title" style="color:var(--amber-t)">👑 Founder Admin Dashboard</span>
+        <div class="micro subtle" id="adminPanelSub">Google Cloud Firestore · iron-pulse-769b2</div>
+      </div>
+      <button class="btn sq-sm" onclick="closeModal('modal-admin-panel')">✕</button>
+    </div>
+
+    <!-- PIN LOCK / SETUP PANE -->
+    <div id="adminLockPane" class="stack gap-2" style="padding:6px 0">
+      <div class="card glass" style="padding:12px;border-color:var(--amber-b)">
+        <div class="h4" style="color:var(--amber-t);margin-bottom:4px" id="adminLockTitle">🔐 Enter Founder Passcode</div>
+        <div class="micro subtle" style="margin-bottom:8px" id="adminLockHint">Private admin access only — hidden from regular users.</div>
+        <input type="password" id="adminPinInput" placeholder="Enter Admin Passcode (4+ chars)" style="font-size:13px;padding:9px;margin-bottom:8px" onkeydown="if(event.key==='Enter'){submitAdminPasscode();}">
+        <button type="button" class="btn primary block sm" id="adminPinSubmitBtn" onclick="submitAdminPasscode()">🔓 Unlock Dashboard</button>
+      </div>
+    </div>
+
+    <!-- UNLOCKED DASHBOARD PANE -->
+    <div id="adminContentPane" class="hidden modal-body" style="gap:8px">
+      <div class="grid-4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Users</span><span class="v blue" style="font-size:15px" id="admTotalUsers">0</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">24h</span><span class="v green" style="font-size:15px" id="admActive24h">0</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">7 Days</span><span class="v purple" style="font-size:15px" id="admActive7d">0</span></div>
+        <div class="stat center" style="padding:7px 4px"><span class="lbl">Splits</span><span class="v amber" style="font-size:15px" id="admTotalSplits">0</span></div>
+      </div>
+
+      <div class="row" style="gap:5px">
+        <input type="text" id="adminUserSearchInput" placeholder="Search by name, email, or device..." style="flex:1;font-size:11.5px;padding:7px 9px" oninput="renderAdminUsersList()">
+        <button type="button" class="btn xs blue" onclick="refreshAdminUsersData()">🔄 Refresh</button>
+      </div>
+
+      <div id="adminUsersList" class="stack gap-1" style="max-height:46dvh;overflow-y:auto"></div>
+    </div>
+
+    <button class="btn block" onclick="closeModal('modal-admin-panel')">Close</button>
   </div>
 </div>
 
@@ -4603,10 +4603,6 @@ body[data-idle="1"] .marble-veins{
           <span class="chip green" id="shareSplitSummaryBadge">Active Split</span>
         </div>
         <div class="micro subtle" style="margin-bottom:6px">Shares ONLY the active split structure (days, exercise order, sets, warmups, supersets &amp; ±Step) — zero personal weights, reps, or history.</div>
-        <div id="shareSplitQRWrap" class="center" style="margin:6px 0 8px;padding:10px;border-radius:14px;background:#ffffff;display:flex;flex-direction:column;align-items:center;gap:4px">
-          <img id="shareSplitQRImg" alt="Scan QR to Import Split" width="210" height="210" style="width:210px;height:210px;border-radius:8px;display:block;object-fit:contain">
-          <span style="font-size:10px;font-weight:800;color:#0f172a">📷 Scan with any phone camera to import this split</span>
-        </div>
         <input type="text" readonly id="shareSplitCodeOutput" class="mono" style="font-size:10px;padding:6px 8px;margin-bottom:6px;color:var(--blue-t);user-select:all" onclick="this.select()">
         <div class="grid-2" style="gap:5px">
           <button class="btn green sm" onclick="copyShareSplitLink()">🔗 Copy Link</button>
@@ -17733,18 +17729,6 @@ function openShareSplitModal(){
   const shareUrl = baseUrl + '#import_split=' + encodeURIComponent(code);
   window._lastShareSplitUrl = shareUrl;
   if($('shareSplitCodeOutput')) $('shareSplitCodeOutput').value = code;
-  const qrImg = $('shareSplitQRImg');
-  if(qrImg){
-    const enc = encodeURIComponent(shareUrl);
-    qrImg.onerror = function(){
-      if(!qrImg.dataset.fb){
-        qrImg.dataset.fb = '1';
-        qrImg.src = 'https://quickchart.io/qr?size=240&margin=2&ecLevel=L&text=' + enc;
-      }
-    };
-    delete qrImg.dataset.fb;
-    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&ecc=L&data=' + enc;
-  }
   if($('importSplitCodeInput')) $('importSplitCodeInput').value = '';
   openModal('modal-share-split');
 }
@@ -21998,6 +21982,205 @@ function exportPrintablePDFReport(monthKeyOpt){
  * ============================================================================ */
 // Optional: Paste your Supabase Project URL & Anon Key here once to enable
 // a shared private multi-user cloud database for ALL users of your hosted app!
+/* ============ FOUNDER-ONLY PRIVATE ADMIN DASHBOARD (HIDDEN 5-TAP TRIGGER + FIRESTORE PIN) ============ */
+let _adminBrandTapCount = 0, _adminBrandTapTimer = null;
+let _adminUnlockedSession = false;
+let _adminUsersCache = [];
+
+function initHiddenAdminTrigger(){
+  const brand = document.querySelector('.brand');
+  if(!brand || brand._adminTapBound) return;
+  brand._adminTapBound = true;
+  brand.addEventListener('click', function(){
+    _adminBrandTapCount++;
+    clearTimeout(_adminBrandTapTimer);
+    if(_adminBrandTapCount >= 5){
+      _adminBrandTapCount = 0;
+      openFounderAdminPanel();
+      return;
+    }
+    _adminBrandTapTimer = setTimeout(function(){ _adminBrandTapCount = 0; }, 1200);
+  });
+}
+
+async function fetchAdminPinHash(){
+  try{
+    const res = await fetch(_fsDocUrl('iron_pulse_vaults', 'admin_founder_config_v1'), { cache: 'no-store' });
+    if(!res.ok) return null;
+    const doc = await res.json();
+    return (doc && doc.fields && doc.fields.pinHash && doc.fields.pinHash.stringValue) ? doc.fields.pinHash.stringValue : null;
+  }catch(_){ return null; }
+}
+
+async function openFounderAdminPanel(){
+  playSound('tap');
+  openModal('modal-admin-panel');
+  if(_adminUnlockedSession){
+    if($('adminLockPane')) $('adminLockPane').classList.add('hidden');
+    if($('adminContentPane')) $('adminContentPane').classList.remove('hidden');
+    refreshAdminUsersData();
+    return;
+  }
+  if($('adminLockPane')) $('adminLockPane').classList.remove('hidden');
+  if($('adminContentPane')) $('adminContentPane').classList.add('hidden');
+  if($('adminPinInput')) $('adminPinInput').value = '';
+  const existingHash = await fetchAdminPinHash();
+  window._adminHasExistingPin = !!existingHash;
+  if($('adminLockTitle')){
+    $('adminLockTitle').textContent = existingHash ? '🔐 Enter Founder Passcode' : '👑 First-Time Founder Setup';
+  }
+  if($('adminLockHint')){
+    $('adminLockHint').textContent = existingHash
+      ? 'Private admin access only — hidden from regular users.'
+      : 'Create your private Founder Passcode (saved encrypted in Firestore so ONLY you can unlock this panel).';
+  }
+  if($('adminPinSubmitBtn')){
+    $('adminPinSubmitBtn').textContent = existingHash ? '🔓 Unlock Dashboard' : '💾 Set Passcode & Unlock';
+  }
+}
+
+async function submitAdminPasscode(){
+  const raw = ($('adminPinInput') ? $('adminPinInput').value : '').trim();
+  if(raw.length < 4){
+    playSound('error');
+    toast('Passcode must be at least 4 characters');
+    return;
+  }
+  const enteredHash = await _sha256Hex('ip_founder_pin_v1::' + raw);
+  const existingHash = await fetchAdminPinHash();
+  if(!existingHash){
+    // First-time founder setup: save hash to Firestore
+    await fetch(_fsDocUrl('iron_pulse_vaults', 'admin_founder_config_v1'), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { pinHash: { stringValue: enteredHash }, createdAt: { stringValue: new Date().toISOString() } } })
+    });
+    _adminUnlockedSession = true;
+    playSound('success');
+    toast('👑 Founder Passcode saved!');
+  } else if(enteredHash === existingHash){
+    _adminUnlockedSession = true;
+    playSound('success');
+  } else {
+    playSound('error');
+    toast('❌ Incorrect Founder Passcode');
+    return;
+  }
+  if($('adminLockPane')) $('adminLockPane').classList.add('hidden');
+  if($('adminContentPane')) $('adminContentPane').classList.remove('hidden');
+  refreshAdminUsersData();
+}
+
+async function refreshAdminUsersData(){
+  const listEl = $('adminUsersList');
+  if(listEl) listEl.innerHTML = '<div class="micro subtle center" style="padding:18px">⏳ Loading users from Google Cloud Firestore...</div>';
+  try{
+    const url = 'https://firestore.googleapis.com/v1/projects/' +
+      encodeURIComponent(IRON_PULSE_FIREBASE_CONFIG.projectId) +
+      '/databases/(default)/documents/iron_pulse_users?pageSize=200&key=' +
+      encodeURIComponent(IRON_PULSE_FIREBASE_CONFIG.apiKey);
+    const res = await fetch(url, { cache: 'no-store' });
+    if(!res.ok){
+      if(listEl) listEl.innerHTML = '<div class="micro subtle center" style="padding:18px">⚠️ Could not load users — check Firestore Rules.</div>';
+      return;
+    }
+    const data = await res.json();
+    const docs = Array.isArray(data.documents) ? data.documents : [];
+    const now = Date.now();
+    let act24 = 0, act7d = 0, totalSplits = 0;
+
+    _adminUsersCache = docs.map(function(d){
+      const f = d.fields || {};
+      const email = (f.email && f.email.stringValue) || '';
+      const userName = (f.userName && f.userName.stringValue) || email.split('@')[0] || 'User';
+      const splitsCount = parseInt((f.splitsCount && f.splitsCount.integerValue) || '0', 10) || 0;
+      const deviceLabel = (f.deviceLabel && f.deviceLabel.stringValue) || 'Unknown device';
+      const updatedAt = (f.updatedAt && f.updatedAt.stringValue) || '';
+      const updatedTs = updatedAt ? Date.parse(updatedAt) || 0 : 0;
+      const appDataJson = (f.appDataJson && f.appDataJson.stringValue) || '';
+      if(updatedTs && (now - updatedTs) <= 86400000) act24++;
+      if(updatedTs && (now - updatedTs) <= 7 * 86400000) act7d++;
+      totalSplits += splitsCount;
+      return { email: email, userName: userName, splitsCount: splitsCount, deviceLabel: deviceLabel, updatedAt: updatedAt, updatedTs: updatedTs, appDataJson: appDataJson };
+    }).sort(function(a, b){ return b.updatedTs - a.updatedTs; });
+
+    if($('admTotalUsers')) $('admTotalUsers').textContent = _adminUsersCache.length;
+    if($('admActive24h')) $('admActive24h').textContent = act24;
+    if($('admActive7d')) $('admActive7d').textContent = act7d;
+    if($('admTotalSplits')) $('admTotalSplits').textContent = totalSplits;
+    renderAdminUsersList();
+  }catch(_){
+    if(listEl) listEl.innerHTML = '<div class="micro subtle center" style="padding:18px">⚠️ Network error loading Firestore users.</div>';
+  }
+}
+
+function renderAdminUsersList(){
+  const listEl = $('adminUsersList');
+  if(!listEl) return;
+  const q = ($('adminUserSearchInput') ? $('adminUserSearchInput').value : '').trim().toLowerCase();
+  const filtered = _adminUsersCache.filter(function(u){
+    if(!q) return true;
+    return u.email.toLowerCase().indexOf(q) >= 0 ||
+           u.userName.toLowerCase().indexOf(q) >= 0 ||
+           u.deviceLabel.toLowerCase().indexOf(q) >= 0;
+  });
+  if(!filtered.length){
+    listEl.innerHTML = '<div class="micro subtle center" style="padding:18px">No matching users found.</div>';
+    return;
+  }
+  listEl.innerHTML = filtered.map(function(u, idx){
+    const origIdx = _adminUsersCache.indexOf(u);
+    const timeTxt = u.updatedTs ? new Date(u.updatedTs).toLocaleString() : '—';
+    return '<div class="card glass" style="padding:8px 10px">' +
+      '<div class="row-between" style="gap:6px;margin-bottom:3px">' +
+        '<div style="min-width:0;flex:1">' +
+          '<div style="font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeAttr(u.userName) + '</div>' +
+          '<div class="micro" style="color:var(--blue-t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeAttr(u.email) + '</div>' +
+        '</div>' +
+        '<span class="db-badge" style="flex-shrink:0">' + u.splitsCount + ' splits</span>' +
+      '</div>' +
+      '<div class="row-between" style="gap:6px;margin-top:4px">' +
+        '<span class="micro subtle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + escapeAttr(u.deviceLabel) + ' · ' + escapeAttr(timeTxt) + '</span>' +
+        '<div class="row" style="gap:4px;flex-shrink:0">' +
+          '<button type="button" class="btn xs green" onclick="adminDownloadUserByIdx(' + origIdx + ')">📥 JSON</button>' +
+          '<button type="button" class="btn xs blue" onclick="adminLoadUserByIdx(' + origIdx + ')">↺ Load</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function adminDownloadUserByIdx(idx){
+  const u = _adminUsersCache[idx];
+  if(!u || !u.appDataJson){ toast('No backup payload for this user'); return; }
+  const blob = new Blob([u.appDataJson], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'IRON_PULSE_' + String(u.email || 'user').replace(/[^a-z0-9]/gi, '_') + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+  playSound('success');
+  toast('📥 Downloaded backup for ' + u.email);
+}
+
+function adminLoadUserByIdx(idx){
+  const u = _adminUsersCache[idx];
+  if(!u || !u.appDataJson){ toast('No backup payload for this user'); return; }
+  askConfirm('Load User Backup', 'Load ' + u.email + ' data onto this device to inspect? Your current data will be saved to Time-Machine first.', async function(){
+    await saveIndexedDBSnapshot('Before Admin Inspect (' + u.email + ')');
+    const curAuth = appData.cloudAccount;
+    appData = JSON.parse(u.appDataJson);
+    if(!appData.cloudAccount && curAuth) appData.cloudAccount = curAuth;
+    normalizePrograms();
+    safeSetItem('gymTrackerData', JSON.stringify(appData));
+    closeModal('modal-admin-panel');
+    route(true);
+    playSound('success');
+    toast('👑 Loaded ' + u.email + ' backup (your own data is safe in Time-Machine)');
+  });
+}
+
 /* ============ GOOGLE CLOUD FIRESTORE ENGINE (LIVE: iron-pulse-769b2) ============ */
 const IRON_PULSE_FIREBASE_CONFIG = {
   apiKey: 'AIzaSyDsV9MbGCgOSztwC61_RNKXYoBTcKzier8',
@@ -22403,157 +22586,6 @@ function restoreAdminLookupHere(){
   });
 }
 
-/* ============ PRO BIOMECHANICS & INSTANT FORM GUIDE ENGINE ============ */
-function getMovementPatternFormGuide(exName){
-  const n = String(exName || '').toLowerCase();
-  if(/rdl|romanian|stiff|deadlift|hip hinge|good morning/.test(n)){
-    return {
-      cues: [
-        'Keep the bar/dumbbells shaved close to your thighs & shins with lats locked tight.',
-        'Initiate by pushing hips straight back with a slight, fixed knee bend (15–20°).',
-        'Stop as soon as your hips stop traveling backward (deep hamstring stretch), then drive hips forward.'
-      ],
-      mistake: 'Rounding the lower back to chase extra depth below mid-shin — stop at max hip hinge, not floor touch.'
-    };
-  }
-  if(/squat|hack|leg press|pendulum|lunge|split squat|bulgarian/.test(n)){
-    return {
-      cues: [
-        'Brace your core 360° before descending and keep full-foot tripod pressure (heel + big toe + pinky toe).',
-        'Control the eccentric (2–3s) allowing knees to track cleanly over toes for deep quad stretch.',
-        'Drive forcefully out of the bottom without letting your knees cave inward or hips shoot up early.'
-      ],
-      mistake: 'Bouncing rapidly out of the bottom or lifting heels off the platform/floor.'
-    };
-  }
-  if(/pulldown|pull[- ]?up|chin[- ]?up|pullover/.test(n)){
-    return {
-      cues: [
-        'Depress your shoulders down and away from your ears before bending your elbows.',
-        'Drive your elbows down toward your hips/pockets rather than pulling with your biceps.',
-        'Pause briefly at full stretch at the top and control the return for maximum lat stimulus.'
-      ],
-      mistake: 'Leaning excessively far back with momentum or shrugging shoulders up into the ears.'
-    };
-  }
-  if(/row|t-bar|seated cable|meadows/.test(n)){
-    return {
-      cues: [
-        'Allow controlled scapular protraction (stretch) on the eccentric without rounding the lumbar spine.',
-        'Pull elbows smoothly along your target line (tucked for lats, flared 45–60° for upper back).',
-        'Hold a crisp 0.5–1s peak contraction before lowering under control.'
-      ],
-      mistake: 'Jerking the torso backward to move heavier weight with momentum instead of back tension.'
-    };
-  }
-  if(/bench|chest press|incline.*press|dip|push[- ]?up|fly|flies|pec deck|crossover/.test(n)){
-    return {
-      cues: [
-        'Set shoulder blades retracted & depressed into the pad with a stable, natural upper-back arch.',
-        'Keep elbows tucked roughly 30–45° from your torso (not flared 90°) to protect shoulder joints.',
-        'Control down to a deep chest stretch, pause briefly without bouncing, then press smoothly.'
-      ],
-      mistake: 'Flaring elbows straight out at 90° or cutting off the bottom stretched portion of the rep.'
-    };
-  }
-  if(/shoulder press|overhead press|ohp|arnold|lateral raise|upright|rear delt|face pull/.test(n)){
-    return {
-      cues: [
-        'Move in the scapular plane (~30° forward of the torso) for optimal shoulder mechanics and zero impingement.',
-        'Lead lateral raises with your elbows/wrists reaching outward, not shrugging your upper traps.',
-        'Control the lowering phase (2s) so tension stays locked on the delts.'
-      ],
-      mistake: 'Swinging the torso or shrugging the traps to heave heavy weights past shoulder height.'
-    };
-  }
-  if(/curl|bicep|preacher|hammer|bayesian|wrist/.test(n)){
-    return {
-      cues: [
-        'Anchor your upper arm/elbow steady in place throughout the entire range of motion.',
-        'Lower all the way into a full stretch at the bottom with a controlled 2–3s eccentric.',
-        'Squeeze hard at the top without swinging your hips or letting your shoulders roll forward.'
-      ],
-      mistake: 'Using lower-back swing on every rep and cutting off the bottom third of the stretch.'
-    };
-  }
-  if(/tricep|pushdown|skull|extension|katana|french press/.test(n)){
-    return {
-      cues: [
-        'Lock your upper arm angle stationary so movement occurs strictly through elbow flexion & extension.',
-        'Achieve a deep elbow flexion stretch on the eccentric (especially on overhead variations).',
-        'Extend fully to lockout with a brief pause before controlling the return.'
-      ],
-      mistake: 'Letting elbows drift forward/backward like a press or cutting the deep stretch short.'
-    };
-  }
-  if(/calf|calves|soleus|gastroc/.test(n)){
-    return {
-      cues: [
-        'Drop slowly into the deepest ankle dorsiflexion stretch and pause 1–2 full seconds at the bottom.',
-        'Drive smoothly up onto the ball of your foot (big-toe side) for a full peak squeeze.',
-        'Avoid bouncing — pausing removes the Achilles tendon stretch reflex so the calf does the work.'
-      ],
-      mistake: 'Bouncing rapidly up and down through partial range of motion.'
-    };
-  }
-  if(/leg extension|leg curl|hamstring curl|hip thrust|glute|abductor|adductor/.test(n)){
-    return {
-      cues: [
-        'Align the machine pivot axis cleanly with your knee or hip joint and lock your pelvis into the pad.',
-        'Use a smooth 2-second eccentric and pause briefly at peak contraction without slamming the stack.',
-        'Maintain constant tension throughout the full anatomical range of motion.'
-      ],
-      mistake: 'Lifting your hips off the seat or using jerky momentum to start the rep.'
-    };
-  }
-  return {
-    cues: [
-      'Lock in a stable base/seat setup so the target muscle—not balance—is the limiting factor.',
-      'Control the lowering (eccentric) phase for 2–3 seconds into a full, safe stretched position.',
-      'Drive through the positive (concentric) smoothly with strict form through the full range of motion.'
-    ],
-    mistake: 'Sacrificing range of motion or using body momentum just to add extra weight.'
-  };
-}
-
-function openExerciseFormGuideModal(){
-  const ex = (workoutActive && activeSessionData && activeSessionData[activeExIndex]) ? activeSessionData[activeExIndex] : null;
-  if(!ex){ toast('Start a workout to view live form cues'); return; }
-  playSound('tap');
-  const ssTabs = $('formGuideSSTabs');
-  if(ssTabs) ssTabs.classList.toggle('hidden', !ex.supersetName);
-  renderFormGuideTarget('main');
-  openModal('modal-form-guide');
-}
-
-function renderFormGuideTarget(which){
-  const ex = (workoutActive && activeSessionData && activeSessionData[activeExIndex]) ? activeSessionData[activeExIndex] : null;
-  if(!ex) return;
-  const isSS = (which === 'super' && ex.supersetName);
-  const name = isSS ? ex.supersetName : (ex.name || 'Exercise');
-  if($('formGuideMainTab')) $('formGuideMainTab').classList.toggle('on', !isSS);
-  if($('formGuideSSTab')) $('formGuideSSTab').classList.toggle('on', !!isSS);
-  if($('formGuideSSTabs') && typeof syncSegGlassPill === 'function') syncSegGlassPill($('formGuideSSTabs'));
-
-  const prof = (typeof getExerciseBioProfile === 'function') ? getExerciseBioProfile(name) : null;
-  const guide = getMovementPatternFormGuide(name);
-  if($('formGuideTitle')) $('formGuideTitle').textContent = '🎬 ' + name;
-  if($('formGuideMuscles')){
-    const synTxt = (prof && prof.synergists && prof.synergists.length) ? (' · Synergists: ' + prof.synergists.join(', ')) : '';
-    $('formGuideMuscles').textContent = prof ? ('Primary: ' + prof.primaryKey + synTxt) : 'Execution & Technique Cues';
-  }
-  if($('formGuideCues')){
-    $('formGuideCues').innerHTML = guide.cues.map(function(c, i){
-      return '<div><b style="color:var(--green-t)">' + (i + 1) + '.</b> ' + escapeAttr(c) + '</div>';
-    }).join('');
-  }
-  if($('formGuideMistake')) $('formGuideMistake').textContent = guide.mistake;
-  const qShort = encodeURIComponent(name + ' proper form shorts');
-  const qFull = encodeURIComponent(name + ' exercise proper form tutorial');
-  if($('formGuideShortBtn')) $('formGuideShortBtn').href = 'https://www.youtube.com/results?search_query=' + qShort;
-  if($('formGuideFullBtn')) $('formGuideFullBtn').href = 'https://www.youtube.com/results?search_query=' + qFull;
-}
-
 /* ============ OFFICIAL GOOGLE OAUTH 2.0 SIGN-IN (LIVE PRODUCTION CLIENT ID) ============ */
 const IRON_PULSE_GOOGLE_CLIENT_ID = '619577319356-r2i98fqk8l15i81ir2gkv6qm8psnnhn8.apps.googleusercontent.com';
 
@@ -22695,6 +22727,7 @@ window.onload = function(){
   renderWeightProgressChart();
   refreshCloudAuthUI();
   initSwipeGestures();
+  initHiddenAdminTrigger();
   handleSplitQRImportOnLoad();
   handleGoogleOAuthReturnOnLoad().then(function(handled){
     if(!handled && appData.cloudAccount && appData.cloudAccount.vaultKey){
