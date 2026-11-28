@@ -2681,6 +2681,7 @@ body[data-idle="1"] .marble-veins{
               <button class="chip green" onclick="openQuickLoads()" title="Weights by Reps / Pyramid Calculator">📊 Loads</button>
               <button class="chip amber" onclick="openQuickPlates()" title="Plate Loader Popup">💿 Plates</button>
               <button class="chip" onclick="activatePip('workout')" title="Floating Mini Timer">👁️ PiP</button>
+              <button class="chip blue" onclick="openExerciseFormGuideModal()" title="Instant Biomechanics &amp; Form Video Guide">🎬 Form</button>
             </div>
           </div>
           <div class="bar"><div class="bar-fill" id="workoutProgressBar"></div></div>
@@ -4247,6 +4248,39 @@ body[data-idle="1"] .marble-veins{
   </div>
 </div>
 
+<!-- PRO BIOMECHANICS & INSTANT FORM DEMO MODAL -->
+<div class="modal" id="modal-form-guide">
+  <div class="modal-card" style="max-height:86dvh">
+    <div class="modal-head">
+      <div>
+        <span class="modal-title" style="color:var(--blue-t)" id="formGuideTitle">🎬 Form &amp; Technique Guide</span>
+        <div class="micro subtle" id="formGuideMuscles">Primary · Synergists</div>
+      </div>
+      <button class="btn sq-sm" onclick="closeModal('modal-form-guide')">✕</button>
+    </div>
+    <div id="formGuideSSTabs" class="seg hidden" style="width:100%;margin-bottom:4px">
+      <div class="seg-glass-pill"></div>
+      <div class="seg-btn on" id="formGuideMainTab" style="flex:1" onclick="renderFormGuideTarget('main')">Main Exercise</div>
+      <div class="seg-btn" id="formGuideSSTab" style="flex:1" onclick="renderFormGuideTarget('super')">⚡ Superset</div>
+    </div>
+    <div class="modal-body" style="gap:8px">
+      <div class="card glass" style="padding:10px 11px;border-color:var(--green-b)">
+        <div class="h4" style="color:var(--green-t);margin-bottom:5px">✅ Key Execution Cues</div>
+        <div id="formGuideCues" class="stack gap-1" style="font-size:11.5px;line-height:1.45"></div>
+      </div>
+      <div class="card glass" style="padding:9px 11px;border-color:var(--amber-b)">
+        <div class="h4" style="color:var(--amber-t);margin-bottom:4px">⚠️ Common Mistake to Avoid</div>
+        <div id="formGuideMistake" style="font-size:11.5px;line-height:1.45;color:var(--txt-2)"></div>
+      </div>
+      <div class="grid-2" style="gap:6px">
+        <a id="formGuideShortBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn primary sm" style="text-decoration:none;text-align:center">▶ 30s Form Short</a>
+        <a id="formGuideFullBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn blue sm" style="text-decoration:none;text-align:center">🎥 Full Tutorial</a>
+      </div>
+    </div>
+    <button class="btn block" onclick="closeModal('modal-form-guide')">Close</button>
+  </div>
+</div>
+
 <!-- DATABASE, TIME-MACHINE SNAPSHOTS & PRIVATE MULTI-USER CLOUD CONSOLE -->
 <div class="modal" id="modal-db-console">
   <div class="modal-card" style="max-height:88dvh">
@@ -4273,10 +4307,10 @@ body[data-idle="1"] .marble-veins{
 
       <div class="card glass" style="padding:9px 10px;border-color:var(--blue-b)">
         <div class="row-between" style="margin-bottom:5px">
-          <span class="h4" style="color:var(--blue-t)">☁️ Private Multi-User Cloud DB (Supabase)</span>
-          <span class="db-badge" id="dbCloudStatusBadge">Local + Relay</span>
+          <span class="h4" style="color:var(--green-t)">🔥 Google Cloud Firestore (Live)</span>
+          <span class="db-badge" id="dbCloudStatusBadge" style="color:var(--green-t);border-color:var(--green-b)">🟢 iron-pulse-769b2</span>
         </div>
-        <div class="micro subtle" style="margin-bottom:6px">Connect your free Supabase PostgreSQL project to store &amp; inspect all users and restore any account on glitch.</div>
+        <div class="micro subtle" style="margin-bottom:6px">Connected to your official Google Firebase project (<b>iron-pulse-769b2</b>). Optional Supabase mirror below:</div>
         <div class="stack gap-1">
           <input type="url" id="sbUrlInput" placeholder="https://YOUR_PROJECT.supabase.co" style="font-size:11px;padding:6px 8px">
           <input type="password" id="sbKeyInput" placeholder="Supabase Anon Public Key" style="font-size:11px;padding:6px 8px">
@@ -4289,7 +4323,7 @@ body[data-idle="1"] .marble-veins{
 
       <div class="card glass" style="padding:9px 10px;border-color:var(--purple-b)">
         <div class="h4" style="color:var(--purple-t);margin-bottom:4px">🛟 Admin User Recovery Lookup</div>
-        <div class="micro subtle" style="margin-bottom:6px">Look up any user's latest cloud backup by email (requires Supabase connected) to inspect or restore.</div>
+        <div class="micro subtle" style="margin-bottom:6px">Look up any user's latest Google Cloud Firestore backup by email to inspect, download, or restore.</div>
         <div class="row" style="gap:5px">
           <input type="email" id="dbLookupEmailInput" placeholder="user@email.com" style="flex:1;font-size:11px;padding:6px 8px">
           <button type="button" class="btn xs purple" onclick="adminLookupUserBackup()">🔍 Lookup</button>
@@ -4568,11 +4602,16 @@ body[data-idle="1"] .marble-veins{
           <span class="h4" style="color:var(--green-t)">📤 Export Current Split</span>
           <span class="chip green" id="shareSplitSummaryBadge">Active Split</span>
         </div>
-        <div class="micro subtle" style="margin-bottom:6px">Includes all workout days, exercises, sets, warmups, custom rest timers, and machine setup notes.</div>
-        <input type="text" readonly id="shareSplitCodeOutput" class="mono" style="font-size:10.5px;padding:7px 9px;margin-bottom:6px;color:var(--blue-t);user-select:all" onclick="this.select()">
-        <div class="grid-3" style="gap:5px">
-          <button class="btn green sm" onclick="copyShareSplitCode()">📋 Copy Code</button>
+        <div class="micro subtle" style="margin-bottom:6px">Shares ONLY the active split structure (days, exercise order, sets, warmups, supersets &amp; ±Step) — zero personal weights, reps, or history.</div>
+        <div id="shareSplitQRWrap" class="center" style="margin:6px 0 8px;padding:10px;border-radius:14px;background:#ffffff;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <img id="shareSplitQRImg" alt="Scan QR to Import Split" width="210" height="210" style="width:210px;height:210px;border-radius:8px;display:block;object-fit:contain">
+          <span style="font-size:10px;font-weight:800;color:#0f172a">📷 Scan with any phone camera to import this split</span>
+        </div>
+        <input type="text" readonly id="shareSplitCodeOutput" class="mono" style="font-size:10px;padding:6px 8px;margin-bottom:6px;color:var(--blue-t);user-select:all" onclick="this.select()">
+        <div class="grid-2" style="gap:5px">
+          <button class="btn green sm" onclick="copyShareSplitLink()">🔗 Copy Link</button>
           <button class="btn blue sm" onclick="nativeShareSplit()">📲 Share</button>
+          <button class="btn ghost sm" onclick="copyShareSplitCode()">📋 Copy Code</button>
           <button class="btn ghost sm" onclick="copyReadableSplitText()">📄 Text Plan</button>
         </div>
       </div>
@@ -17639,7 +17678,7 @@ function generateShareSplitPayload(){
   const compactDays = prog.map(function(d){
     return {
       d: d.day,
-      l: d.label || ('Day ' + d.day),
+      l: d.customTitle || d.label || ('Day ' + d.day),
       e: (d.exercises || []).map(function(ex){
         const item = {
           n: ex.name,
@@ -17648,13 +17687,11 @@ function generateShareSplitPayload(){
         if(ex.warmupSets) item.w = ex.warmupSets;
         if(ex.isEach) item.ea = 1;
         if(ex.minWeightStep) item.st = ex.minWeightStep;
-        if(ex.customRestSec) item.cr = ex.customRestSec;
-        const sNote = getExerciseSeatNote(ex.name, ex);
-        if(sNote) item.sn = sNote;
         if(ex.supersetName){
           item.ssn = ex.supersetName;
           item.sss = ex.supersetSets || ex.sets || 3;
           if(ex.supersetIsEach) item.ssea = 1;
+          if(ex.supersetMinWeightStep) item.ssst = ex.supersetMinWeightStep;
         }
         return item;
       })
@@ -17689,9 +17726,65 @@ function openShareSplitModal(){
   prog.forEach(function(d){ totalEx += (d.exercises ? d.exercises.length : 0); });
   if($('shareSplitSummaryBadge')) $('shareSplitSummaryBadge').textContent = prog.length + ' Days · ' + totalEx + ' Ex';
   if($('shareSplitSubTitle')) $('shareSplitSubTitle').textContent = (pObj && pObj.name ? pObj.name : 'Active Split') + ' — Ready to Share or Import';
-  if($('shareSplitCodeOutput')) $('shareSplitCodeOutput').value = generateShareSplitPayload();
+  const code = generateShareSplitPayload();
+  const baseUrl = /^https?:\/\//i.test(window.location.href)
+    ? (window.location.origin + window.location.pathname)
+    : 'https://khushaim.github.io/gym/app.html';
+  const shareUrl = baseUrl + '#import_split=' + encodeURIComponent(code);
+  window._lastShareSplitUrl = shareUrl;
+  if($('shareSplitCodeOutput')) $('shareSplitCodeOutput').value = code;
+  const qrImg = $('shareSplitQRImg');
+  if(qrImg){
+    const enc = encodeURIComponent(shareUrl);
+    qrImg.onerror = function(){
+      if(!qrImg.dataset.fb){
+        qrImg.dataset.fb = '1';
+        qrImg.src = 'https://quickchart.io/qr?size=240&margin=2&ecLevel=L&text=' + enc;
+      }
+    };
+    delete qrImg.dataset.fb;
+    qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&ecc=L&data=' + enc;
+  }
   if($('importSplitCodeInput')) $('importSplitCodeInput').value = '';
   openModal('modal-share-split');
+}
+
+function copyShareSplitLink(){
+  playSound('success');
+  const url = window._lastShareSplitUrl || ('https://khushaim.github.io/gym/app.html#import_split=' + encodeURIComponent(generateShareSplitPayload()));
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){
+      toast('🔗 Split QR Link copied! Anyone who opens it imports your split.');
+    }).catch(function(){ toast('🔗 Link ready!'); });
+  } else {
+    prompt('Copy Split Link:', url);
+  }
+}
+
+function handleSplitQRImportOnLoad(){
+  const hash = window.location.hash || '';
+  if(hash.indexOf('import_split=') < 0) return false;
+  const m = hash.match(/import_split=([^&]+)/);
+  if(!m || !m[1]) return false;
+  const code = decodeURIComponent(m[1]).trim();
+  try{ window.history.replaceState(null, document.title, window.location.pathname + window.location.search); }catch(_){}
+  if(!code || code.indexOf('IP1-') !== 0) return false;
+  try{
+    const parsed = JSON.parse(decodeURIComponent(escape(atob(code.slice(4)))));
+    if(!parsed || !Array.isArray(parsed.days) || !parsed.days.length) return false;
+    const exCnt = parsed.days.reduce(function(acc, d){ return acc + ((d.e && d.e.length) || 0); }, 0);
+    setTimeout(function(){
+      askConfirm(
+        '📲 Import Shared Split',
+        'Add "' + (parsed.name || 'Shared Split') + '" (' + parsed.days.length + ' days · ' + exCnt + ' exercises) to your splits? Your existing splits & history stay untouched.',
+        function(){
+          if($('importSplitCodeInput')) $('importSplitCodeInput').value = code;
+          importSplitFromCode();
+        }
+      );
+    }, 350);
+    return true;
+  }catch(_){ return false; }
 }
 
 function copyShareSplitCode(){
@@ -17774,6 +17867,8 @@ function importSplitFromCode(){
             supersetName: item.ssn || '',
             supersetSets: item.sss || (item.s || 3),
             supersetIsEach: !!item.ssea,
+            supersetMinWeightStep: item.ssst || 0,
+            supersetHistory: [],
             history: []
           };
         })
@@ -20066,14 +20161,22 @@ function startLiveCrossDeviceStream(vaultKey){
 async function cloudVaultGet(vaultKey, forceRemoteOnly){
   let bestCandidate = null;
 
-  // Run Nostr NIP-78 Global Relays and ntfy.sh Cloud fetch in parallel!
+  // Run Google Cloud Firestore (primary), Nostr NIP-78 Relays, and ntfy.sh in parallel!
   const results = await Promise.all([
     fetchFromNostrRelays(vaultKey, 4200),
-    fetchFromNtfyCloud(vaultKey)
+    fetchFromNtfyCloud(vaultKey),
+    (typeof firestoreVaultGet === 'function' ? firestoreVaultGet(vaultKey) : Promise.resolve(null))
   ]);
 
   const nostrEvents = Array.isArray(results[0]) ? results[0] : (results[0] ? [results[0]] : []);
   const ntfyPayloads = Array.isArray(results[1]) ? results[1] : (results[1] ? [results[1]] : []);
+  const fbPayload = results[2];
+  if(fbPayload){
+    const fbDec = await decryptVaultPayload(vaultKey, fbPayload);
+    if(fbDec && typeof fbDec === 'object'){
+      bestCandidate = fbDec;
+    }
+  }
 
   for(let i = 0; i < nostrEvents.length; i++){
     const ev = nostrEvents[i];
@@ -20133,10 +20236,11 @@ async function cloudVaultPut(vaultKey, payloadObj){
 
   const encrypted = await encryptVaultPayload(vaultKey, payloadObj);
   const res = await Promise.all([
+    (typeof firestoreVaultPut === 'function' ? firestoreVaultPut(vaultKey, encrypted, payloadObj) : Promise.resolve(false)),
     publishToNostrRelays(vaultKey, encrypted),
     publishToNtfyCloud(vaultKey, encrypted)
   ]);
-  return !!(res[0] || res[1]);
+  return !!(res[0] || res[1] || res[2]);
 }
 
 function ensurePersistentAccountRestored(){
@@ -20380,6 +20484,7 @@ async function pushCloudVaultSnapshot(claimSessionOwnership){
     };
     safeSetItem('ip_local_vault_mirror_' + emailRecKey, JSON.stringify(recPayload));
     const encRec = await encryptVaultPayload(emailRecKey, recPayload);
+    if(typeof firestoreVaultPut === 'function') firestoreVaultPut(emailRecKey, encRec, recPayload);
     publishToNostrRelays(emailRecKey, encRec);
     publishToNtfyCloud(emailRecKey, encRec);
   }catch(_){}
@@ -21893,6 +21998,101 @@ function exportPrintablePDFReport(monthKeyOpt){
  * ============================================================================ */
 // Optional: Paste your Supabase Project URL & Anon Key here once to enable
 // a shared private multi-user cloud database for ALL users of your hosted app!
+/* ============ GOOGLE CLOUD FIRESTORE ENGINE (LIVE: iron-pulse-769b2) ============ */
+const IRON_PULSE_FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDsV9MbGCgOSztwC61_RNKXYoBTcKzier8',
+  authDomain: 'iron-pulse-769b2.firebaseapp.com',
+  projectId: 'iron-pulse-769b2',
+  storageBucket: 'iron-pulse-769b2.firebasestorage.app',
+  messagingSenderId: '839036763271',
+  appId: '1:839036763271:web:b2a2c8476e2849e8120c22'
+};
+
+function _fsDocUrl(collection, docId){
+  return 'https://firestore.googleapis.com/v1/projects/' +
+    encodeURIComponent(IRON_PULSE_FIREBASE_CONFIG.projectId) +
+    '/databases/(default)/documents/' + encodeURIComponent(collection) + '/' +
+    encodeURIComponent(docId) + '?key=' + encodeURIComponent(IRON_PULSE_FIREBASE_CONFIG.apiKey);
+}
+
+function _fsSafeEmailId(email){
+  return String(email || '').trim().toLowerCase().replace(/[^a-z0-9._@-]/g, '_');
+}
+
+async function firestoreVaultGet(vaultKey){
+  if(!vaultKey) return null;
+  try{
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = ctrl ? setTimeout(function(){ ctrl.abort(); }, 4500) : null;
+    const res = await fetch(_fsDocUrl('iron_pulse_vaults', vaultKey), {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if(t) clearTimeout(t);
+    if(!res.ok) return null;
+    const doc = await res.json();
+    if(doc && doc.fields && doc.fields.payload && doc.fields.payload.stringValue){
+      return doc.fields.payload.stringValue;
+    }
+    return null;
+  }catch(_){ return null; }
+}
+
+async function firestoreVaultPut(vaultKey, encryptedStr, payloadObj){
+  if(!vaultKey || !encryptedStr) return false;
+  try{
+    const fields = {
+      payload: { stringValue: String(encryptedStr) },
+      updatedAt: { integerValue: String((payloadObj && payloadObj.updatedAt) || Date.now()) },
+      device: { stringValue: String((payloadObj && payloadObj.activeDeviceLabel) || getCurrentDeviceLabel()) }
+    };
+    if(payloadObj && payloadObj.email){
+      fields.email = { stringValue: String(payloadObj.email).trim().toLowerCase() };
+    }
+    const res = await fetch(_fsDocUrl('iron_pulse_vaults', vaultKey), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: fields })
+    });
+    if(payloadObj && payloadObj.email && payloadObj.appData && !String(vaultKey).startsWith('rec_')){
+      const cleanEmail = _fsSafeEmailId(payloadObj.email);
+      const spCnt = Array.isArray(payloadObj.appData.programs) ? payloadObj.appData.programs.length : 0;
+      const userFields = {
+        email: { stringValue: cleanEmail },
+        userName: { stringValue: String(payloadObj.appData.userName || '') },
+        splitsCount: { integerValue: String(spCnt) },
+        deviceLabel: { stringValue: String(payloadObj.activeDeviceLabel || getCurrentDeviceLabel()) },
+        updatedAt: { stringValue: new Date().toISOString() },
+        appDataJson: { stringValue: JSON.stringify(payloadObj.appData) }
+      };
+      fetch(_fsDocUrl('iron_pulse_users', cleanEmail), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields: userFields })
+      }).catch(function(){});
+    }
+    return res.ok;
+  }catch(_){ return false; }
+}
+
+async function firestoreAdminLookupUser(email){
+  const cleanEmail = _fsSafeEmailId(email);
+  if(!cleanEmail) return null;
+  try{
+    const res = await fetch(_fsDocUrl('iron_pulse_users', cleanEmail), { cache: 'no-store' });
+    if(!res.ok) return null;
+    const doc = await res.json();
+    if(!doc || !doc.fields || !doc.fields.appDataJson || !doc.fields.appDataJson.stringValue) return null;
+    const parsedApp = JSON.parse(doc.fields.appDataJson.stringValue);
+    return {
+      email: (doc.fields.email && doc.fields.email.stringValue) || cleanEmail,
+      user_name: (doc.fields.userName && doc.fields.userName.stringValue) || '',
+      updated_at: (doc.fields.updatedAt && doc.fields.updatedAt.stringValue) || new Date().toISOString(),
+      app_data: parsedApp
+    };
+  }catch(_){ return null; }
+}
+
 const IRON_PULSE_SUPABASE_CONFIG = {
   url: '',
   anonKey: ''
@@ -22073,8 +22273,8 @@ async function renderDatabaseConsoleUI(){
   if($('sbKeyInput')) $('sbKeyInput').value = cfg.key || '';
   const badge = $('dbCloudStatusBadge');
   if(badge){
-    badge.textContent = cfg.configured ? '🟢 Supabase Active' : 'Local + Relay';
-    badge.style.color = cfg.configured ? 'var(--green-t)' : 'var(--blue-t)';
+    badge.textContent = cfg.configured ? '🟢 Firestore + Supabase' : '🟢 Firestore (iron-pulse-769b2)';
+    badge.style.color = 'var(--green-t)';
   }
 }
 
@@ -22120,15 +22320,34 @@ function copySupabaseSQLSchema(){
 }
 
 async function adminLookupUserBackup(){
-  const cfg = getEffectiveSupabaseConfig();
   const out = $('dbLookupResult');
   const email = ($('dbLookupEmailInput') ? $('dbLookupEmailInput').value : '').trim().toLowerCase();
+  if(!email){ toast('Enter user email to look up'); return; }
+  if(out) out.textContent = '⏳ Searching Google Cloud Firestore...';
+
+  if(typeof firestoreAdminLookupUser === 'function'){
+    const fbRec = await firestoreAdminLookupUser(email);
+    if(fbRec && fbRec.app_data){
+      window._lastAdminLookupRec = fbRec;
+      const spCnt = (fbRec.app_data && fbRec.app_data.programs) ? fbRec.app_data.programs.length : 0;
+      if(out){
+        out.innerHTML = '<div style="padding:6px 8px;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid var(--green-b);margin-top:4px">' +
+          '<div>🔥 <b>' + escapeAttr(fbRec.user_name || fbRec.email) + '</b> · ' + spCnt + ' splits · Updated ' + new Date(fbRec.updated_at).toLocaleString() + '</div>' +
+          '<div class="row" style="gap:5px;margin-top:5px">' +
+            '<button type="button" class="btn xs green" onclick="downloadAdminLookupJSON()">📥 Download User JSON</button>' +
+            '<button type="button" class="btn xs blue" onclick="restoreAdminLookupHere()">↺ Load on This Device</button>' +
+          '</div></div>';
+      }
+      return;
+    }
+  }
+
+  const cfg = getEffectiveSupabaseConfig();
   if(!cfg.configured){
-    if(out) out.textContent = '⚠️ Connect your Supabase Project URL & Key above first.';
+    if(out) out.textContent = 'No record found in Firestore for ' + email;
     return;
   }
-  if(!email){ toast('Enter user email to look up'); return; }
-  if(out) out.textContent = '⏳ Searching cloud database...';
+  if(out) out.textContent = '⏳ Searching Supabase mirror...';
   try{
     const res = await fetch(cfg.url + '/rest/v1/iron_pulse_users?email=eq.' + encodeURIComponent(email) + '&select=*', {
       headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
@@ -22182,6 +22401,157 @@ function restoreAdminLookupHere(){
     playSound('success');
     toast('🟢 Loaded backup for ' + rec.email);
   });
+}
+
+/* ============ PRO BIOMECHANICS & INSTANT FORM GUIDE ENGINE ============ */
+function getMovementPatternFormGuide(exName){
+  const n = String(exName || '').toLowerCase();
+  if(/rdl|romanian|stiff|deadlift|hip hinge|good morning/.test(n)){
+    return {
+      cues: [
+        'Keep the bar/dumbbells shaved close to your thighs & shins with lats locked tight.',
+        'Initiate by pushing hips straight back with a slight, fixed knee bend (15–20°).',
+        'Stop as soon as your hips stop traveling backward (deep hamstring stretch), then drive hips forward.'
+      ],
+      mistake: 'Rounding the lower back to chase extra depth below mid-shin — stop at max hip hinge, not floor touch.'
+    };
+  }
+  if(/squat|hack|leg press|pendulum|lunge|split squat|bulgarian/.test(n)){
+    return {
+      cues: [
+        'Brace your core 360° before descending and keep full-foot tripod pressure (heel + big toe + pinky toe).',
+        'Control the eccentric (2–3s) allowing knees to track cleanly over toes for deep quad stretch.',
+        'Drive forcefully out of the bottom without letting your knees cave inward or hips shoot up early.'
+      ],
+      mistake: 'Bouncing rapidly out of the bottom or lifting heels off the platform/floor.'
+    };
+  }
+  if(/pulldown|pull[- ]?up|chin[- ]?up|pullover/.test(n)){
+    return {
+      cues: [
+        'Depress your shoulders down and away from your ears before bending your elbows.',
+        'Drive your elbows down toward your hips/pockets rather than pulling with your biceps.',
+        'Pause briefly at full stretch at the top and control the return for maximum lat stimulus.'
+      ],
+      mistake: 'Leaning excessively far back with momentum or shrugging shoulders up into the ears.'
+    };
+  }
+  if(/row|t-bar|seated cable|meadows/.test(n)){
+    return {
+      cues: [
+        'Allow controlled scapular protraction (stretch) on the eccentric without rounding the lumbar spine.',
+        'Pull elbows smoothly along your target line (tucked for lats, flared 45–60° for upper back).',
+        'Hold a crisp 0.5–1s peak contraction before lowering under control.'
+      ],
+      mistake: 'Jerking the torso backward to move heavier weight with momentum instead of back tension.'
+    };
+  }
+  if(/bench|chest press|incline.*press|dip|push[- ]?up|fly|flies|pec deck|crossover/.test(n)){
+    return {
+      cues: [
+        'Set shoulder blades retracted & depressed into the pad with a stable, natural upper-back arch.',
+        'Keep elbows tucked roughly 30–45° from your torso (not flared 90°) to protect shoulder joints.',
+        'Control down to a deep chest stretch, pause briefly without bouncing, then press smoothly.'
+      ],
+      mistake: 'Flaring elbows straight out at 90° or cutting off the bottom stretched portion of the rep.'
+    };
+  }
+  if(/shoulder press|overhead press|ohp|arnold|lateral raise|upright|rear delt|face pull/.test(n)){
+    return {
+      cues: [
+        'Move in the scapular plane (~30° forward of the torso) for optimal shoulder mechanics and zero impingement.',
+        'Lead lateral raises with your elbows/wrists reaching outward, not shrugging your upper traps.',
+        'Control the lowering phase (2s) so tension stays locked on the delts.'
+      ],
+      mistake: 'Swinging the torso or shrugging the traps to heave heavy weights past shoulder height.'
+    };
+  }
+  if(/curl|bicep|preacher|hammer|bayesian|wrist/.test(n)){
+    return {
+      cues: [
+        'Anchor your upper arm/elbow steady in place throughout the entire range of motion.',
+        'Lower all the way into a full stretch at the bottom with a controlled 2–3s eccentric.',
+        'Squeeze hard at the top without swinging your hips or letting your shoulders roll forward.'
+      ],
+      mistake: 'Using lower-back swing on every rep and cutting off the bottom third of the stretch.'
+    };
+  }
+  if(/tricep|pushdown|skull|extension|katana|french press/.test(n)){
+    return {
+      cues: [
+        'Lock your upper arm angle stationary so movement occurs strictly through elbow flexion & extension.',
+        'Achieve a deep elbow flexion stretch on the eccentric (especially on overhead variations).',
+        'Extend fully to lockout with a brief pause before controlling the return.'
+      ],
+      mistake: 'Letting elbows drift forward/backward like a press or cutting the deep stretch short.'
+    };
+  }
+  if(/calf|calves|soleus|gastroc/.test(n)){
+    return {
+      cues: [
+        'Drop slowly into the deepest ankle dorsiflexion stretch and pause 1–2 full seconds at the bottom.',
+        'Drive smoothly up onto the ball of your foot (big-toe side) for a full peak squeeze.',
+        'Avoid bouncing — pausing removes the Achilles tendon stretch reflex so the calf does the work.'
+      ],
+      mistake: 'Bouncing rapidly up and down through partial range of motion.'
+    };
+  }
+  if(/leg extension|leg curl|hamstring curl|hip thrust|glute|abductor|adductor/.test(n)){
+    return {
+      cues: [
+        'Align the machine pivot axis cleanly with your knee or hip joint and lock your pelvis into the pad.',
+        'Use a smooth 2-second eccentric and pause briefly at peak contraction without slamming the stack.',
+        'Maintain constant tension throughout the full anatomical range of motion.'
+      ],
+      mistake: 'Lifting your hips off the seat or using jerky momentum to start the rep.'
+    };
+  }
+  return {
+    cues: [
+      'Lock in a stable base/seat setup so the target muscle—not balance—is the limiting factor.',
+      'Control the lowering (eccentric) phase for 2–3 seconds into a full, safe stretched position.',
+      'Drive through the positive (concentric) smoothly with strict form through the full range of motion.'
+    ],
+    mistake: 'Sacrificing range of motion or using body momentum just to add extra weight.'
+  };
+}
+
+function openExerciseFormGuideModal(){
+  const ex = (workoutActive && activeSessionData && activeSessionData[activeExIndex]) ? activeSessionData[activeExIndex] : null;
+  if(!ex){ toast('Start a workout to view live form cues'); return; }
+  playSound('tap');
+  const ssTabs = $('formGuideSSTabs');
+  if(ssTabs) ssTabs.classList.toggle('hidden', !ex.supersetName);
+  renderFormGuideTarget('main');
+  openModal('modal-form-guide');
+}
+
+function renderFormGuideTarget(which){
+  const ex = (workoutActive && activeSessionData && activeSessionData[activeExIndex]) ? activeSessionData[activeExIndex] : null;
+  if(!ex) return;
+  const isSS = (which === 'super' && ex.supersetName);
+  const name = isSS ? ex.supersetName : (ex.name || 'Exercise');
+  if($('formGuideMainTab')) $('formGuideMainTab').classList.toggle('on', !isSS);
+  if($('formGuideSSTab')) $('formGuideSSTab').classList.toggle('on', !!isSS);
+  if($('formGuideSSTabs') && typeof syncSegGlassPill === 'function') syncSegGlassPill($('formGuideSSTabs'));
+
+  const prof = (typeof getExerciseBioProfile === 'function') ? getExerciseBioProfile(name) : null;
+  const guide = getMovementPatternFormGuide(name);
+  if($('formGuideTitle')) $('formGuideTitle').textContent = '🎬 ' + name;
+  if($('formGuideMuscles')){
+    const synTxt = (prof && prof.synergists && prof.synergists.length) ? (' · Synergists: ' + prof.synergists.join(', ')) : '';
+    $('formGuideMuscles').textContent = prof ? ('Primary: ' + prof.primaryKey + synTxt) : 'Execution & Technique Cues';
+  }
+  if($('formGuideCues')){
+    $('formGuideCues').innerHTML = guide.cues.map(function(c, i){
+      return '<div><b style="color:var(--green-t)">' + (i + 1) + '.</b> ' + escapeAttr(c) + '</div>';
+    }).join('');
+  }
+  if($('formGuideMistake')) $('formGuideMistake').textContent = guide.mistake;
+  const qShort = encodeURIComponent(name + ' proper form shorts');
+  const qFull = encodeURIComponent(name + ' exercise proper form tutorial');
+  if($('formGuideShortBtn')) $('formGuideShortBtn').href = 'https://www.youtube.com/results?search_query=' + qShort;
+  if($('formGuideFullBtn')) $('formGuideFullBtn').href = 'https://www.youtube.com/results?search_query=' + qFull;
 }
 
 /* ============ OFFICIAL GOOGLE OAUTH 2.0 SIGN-IN (LIVE PRODUCTION CLIENT ID) ============ */
@@ -22325,6 +22695,7 @@ window.onload = function(){
   renderWeightProgressChart();
   refreshCloudAuthUI();
   initSwipeGestures();
+  handleSplitQRImportOnLoad();
   handleGoogleOAuthReturnOnLoad().then(function(handled){
     if(!handled && appData.cloudAccount && appData.cloudAccount.vaultKey){
       reclaimCloudSessionHere(true);
