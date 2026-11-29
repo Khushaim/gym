@@ -1160,6 +1160,7 @@ html.is-windowed-mode .dock-item{height:42px;font-size:7.5px}
   transition:opacity 0.26s var(--ease-out-expo),visibility 0.26s;
 }
 .modal.open{opacity:1;visibility:visible;pointer-events:auto}
+#modal-confirm{z-index:2100 !important}
 .modal-card{
   width:100%;
   max-width:min(420px, calc(100vw - 32px));
@@ -5899,9 +5900,14 @@ function syncModalBodyClass(){
   const anyOpen = !!document.querySelector('.modal.open');
   document.body.classList.toggle('modal-open', anyOpen);
 }
+let _topModalZ = 1220;
 function openModal(id){
   const m = $(id);
   if(m){
+    if(id !== 'modal-confirm' && id !== 'modal-session-kicked'){
+      _topModalZ++;
+      m.style.zIndex = String(_topModalZ);
+    }
     m.classList.add('open');
     syncModalBodyClass();
     if(typeof syncAllVisibleSegPills === 'function'){
